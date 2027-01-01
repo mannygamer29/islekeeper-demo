@@ -303,6 +303,15 @@ body.compact #skins{z-index:8}
 #skinlist button.on{outline:3px solid #ff7a59}
 #skinlist img{display:block;width:100%;aspect-ratio:1;background:#fff6df;border-radius:8px}
 .ev.diamond{--bg:linear-gradient(#eaffff,#5fd0ff);--line:#14557a;--ink2:#0d3550;--glow:#7fe9ffcc}
+#tut{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 24px));max-height:40vh;overflow:auto;box-sizing:border-box;z-index:5;font-size:14px;line-height:1.4}
+#tut p{margin:6px 0;white-space:pre-line}
+#tut button{width:auto;margin:0 6px 0 0;padding:6px 14px}
+#tut.min p,#tut.min .go{display:none}
+body.compact #tut{bottom:calc(120px + env(safe-area-inset-bottom,0px));max-height:32vh;font-size:12px;z-index:4}
+body.compact.drawer #tut{top:8px;bottom:auto;max-height:28vh;z-index:7}
+body.compact.land.drawer #tut{left:8px;transform:none;width:calc(40% - 16px);max-height:80vh}
+body:has(#cine:not([hidden]),#hatch:not([hidden]),.modal:not([hidden]),#eggmenu:not([hidden])) #tut{visibility:hidden}
+.tutglow{outline:4px solid #ffe14a!important;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -418,6 +427,8 @@ const fresh = () => ({iu:[fu(),fu(),fu()],autoRb:0,gfirst:1,target:[[],[],[],[]]
 
 
 let S = fresh();
+let tutLend=''; // ability the tutorial is letting you try
+const abLv=k=>up()[k]||(tutLend==k?1:0);
 
 // Validate that stored data is at least a usable save object.
 const isValidSave = (data) => {
@@ -1040,8 +1051,9 @@ function makeSprite(){
  const halo=new THREE.Sprite(spriteKit.halo);halo.scale.setScalar(1.1);m.add(halo);
  return{m,wings}}
 function syncSprites(){
- while(sprites.length<up().sprite)sprites.push(makeSprite());
- while(sprites.length>up().sprite)scene.remove(sprites.pop().m)}
+ const want=up().sprite||(tutLend=='rally'?1:0);
+ while(sprites.length<want)sprites.push(makeSprite());
+ while(sprites.length>want)scene.remove(sprites.pop().m)}
 
 const bits=[],bitGeo=box(.18,.18,.18);
 function burst(p,c,count){for(let i=0;i<count&&bits.length<150;i++){const m=mesh(bitGeo,c,p.x,1,p.z);bits.push({m,vx:rand(-3,3),vy:rand(3,7),vz:rand(-3,3),t:.8})}}
@@ -1500,7 +1512,7 @@ function bolt(at){const g=new THREE.Group(),m=additive({color:'#bff6ff'});let a=
  addFx(g,m,.5,u=>m.opacity=(1-u)*(Math.sin(u*40)>-.3?1:.3));ringFx(at,'#8fe9ff',2.4,.5)}
 function goldBeam(at){const m=additive({vertexColors:true}),o=new THREE.Mesh(pillarGeo,m);o.position.set(at.x,0,at.z);
  addFx(o,m,.9,u=>{o.scale.set(2.5-u*2,.5+u*1.8,2.5-u*2);m.opacity=1-u});ringFx(at,'#ffd23f',2,.7)}
-function cast(i){const[k,,base,per]=ABIL[i],lv=up()[k],p=hero.position;if(cine||!lv||acd[k]>0)return;
+function cast(i){const[k,,base,per]=ABIL[i],lv=abLv(k),p=hero.position;if(cine||!lv||acd[k]>0)return;
  const near=nodes.filter(n=>!n.dead).sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p));
  if(k=='zap')near.slice(0,3+lv).forEach(n=>{bolt(n.g.position);burst(n.g.position,'#9ff3ff',12);hit(n,power()*6,true)});
  if(k=='midas')near.filter(n=>!n.gold&&!n.boss).slice(0,2+lv).forEach(n=>{const old=n.g;n.g=makeNode(n.t,true);n.g.position.copy(old.position);scene.remove(old);scene.add(n.g);n.gold=true;burst(n.g.position,'#ffe14a',10);goldBeam(n.g.position)});
@@ -1511,7 +1523,7 @@ function abilFrame(dt){rallyT=Math.max(0,rallyT-dt);
  sprites.forEach(q=>q.m.scale.setScalar(rallyT?1.5:1.15));
  if(rallyT&&(trailT-=dt)<=0){trailT=.08;sprites.forEach(q=>{const m=additive({color:'#ff7df2'}),o=new THREE.Mesh(trailGeo,m);o.position.copy(q.m.position);addFx(o,m,.35,u=>{o.scale.setScalar(1-u*.7);m.opacity=1-u})})}
  for(let i=efx.length;i--;){const e=efx[i];e.t+=dt;if(e.t>=e.life){scene.remove(e.o);e.m.dispose();efx.splice(i,1)}else e.fn(e.t/e.life)}
- ABIL.forEach(([k,icon],i)=>{acd[k]=Math.max(0,acd[k]-dt);const b=abBtns[i];b.hidden=!up()[k];b.disabled=acd[k]>0;const t=acd[k]>0?''+Math.ceil(acd[k]):icon+(i+1);if(b.textContent!=t)b.textContent=t})}
+ ABIL.forEach(([k,icon],i)=>{acd[k]=Math.max(0,acd[k]-dt);const b=abBtns[i];b.hidden=!abLv(k);b.disabled=acd[k]>0;const t=acd[k]>0?''+Math.ceil(acd[k]):icon+(i+1);if(b.textContent!=t)b.textContent=t})}
 // ---- skins ----
 const parts=[],ROLE={'#ff6b57':'t','#2bb3a3':'s','#24506e':'h','#ffd26b':'b','#ffd9b0':'x','#7a4a2a':'r'};
 hero.traverse(m=>{if(m.isMesh)parts.push([m,'#'+m.material.color.getHexString(),m.material.emissive.getHex()>0])});
@@ -2023,6 +2035,59 @@ if(!S.stats.asc&&(S.shards||S.moon.bless||S.moon.might||S.moon.memory))S.stats.a
 award();
 if(S.seen&&S.perks.keeper&&S.up.sprite){const at=S.isle;S.isle=0;const t=Math.min(S.up.land,6),v=Math.min((Date.now()-S.seen)/1000,28800)*S.up.sprite*power()*.06*S.perks.keeper*tiers[t].val/(tiers[t].hp*(1+S.births*.5))*mult();if(v>=1){gain(v);say('Your sprites gathered '+fmt(v)+' coins while you were away.')}S.isle=at}
 ui();
+
+// ---- tutorial: runs until the first rebirth ----
+{
+const box=document.createElement('div');box.className='p';box.id='tut';box.hidden=true;
+box.innerHTML='<b></b><p></p><button class="go">Next</button><button class="fold">Minimise</button>';
+document.body.append(box);
+const[title,text,go,fold]=box.children;
+fold.onclick=()=>{fold.textContent=box.classList.toggle('min')?'Show':'Minimise';fold.blur()};
+const shop=()=>document.body.classList.contains('compact')?'Open Upgrades':'In the Upgrades panel';
+// an ability lesson: lend level 1, wait for a cast, let the effect play out
+const ability=(i,name,does,cost,wait)=>({title:'Ability: '+name,
+ text:()=>does+'\n\n'+(isTouch?'Tap the glowing round button':'Press '+(i+1)+' or click the glowing button')+' to try it.'+(up()[ABIL[i][0]]?'':' This is a free practice go. Unlock it for good in Upgrades for '+cost+' coins.'),
+ start(){tutLend=ABIL[i][0];acd[tutLend]=0;syncSprites()},
+ glow:()=>abBtns[i],done:()=>acd[ABIL[i][0]]>0,wait});
+let last=null,moved=0,broke=0;
+const STEPS=[
+ {title:'Welcome, Keeper',text:()=>isTouch?'Drag to move. Use a second finger to look around.':'Move with WASD or the arrow keys.',done:()=>moved>8},
+ {title:'Harvest',text:()=>'Stand next to things to harvest them for coins. Break 3.\n\nBreaking things quickly in a row builds a combo that pays more. Golden ones are worth 10×.',start(){broke=S.stats.broken},done:()=>S.stats.broken>=broke+3},
+ {title:'Slam',text:()=>(isTouch?'Tap Slam':'Press Space or click Slam')+' to hit everything around you at once. It then needs to recharge.',glow:()=>$('slam'),done:()=>cool>0},
+ {title:'Buy an upgrade',text:()=>shop()+', buy Sharper axe. Keep harvesting if you can’t afford it yet.\n\nx1, x5, x10 and Max set how many levels you buy.',glow:()=>document.body.classList.contains('compact')&&!document.body.classList.contains('drawer')?$('shopBtn'):btns[0].b,done:()=>up().axe>0},
+ ability(0,'Storm call','Lightning strikes the nearest 4 or more things for 6× your power. More levels hit more targets and recharge faster.','5K',2500),
+ ability(1,'Midas touch','Turns 3 or more nearby things golden, so they pay 10× when broken. More levels turn more and recharge faster.','50K',3000),
+ ability(2,'Sprite rally','For 6 seconds your helper sprites hit 3× harder. It needs a Helper sprite to be useful (one is lent to you now). More levels recharge it faster.','20K',6000),
+ {title:'Goals, sprites and your island',text:()=>'The goal at the top asks you to gather one resource for a coin bonus.\n\nHelper sprite harvests for you. Grow the island adds a ring with richer resources.'},
+ {title:'Pets and your level',text:()=>'Walk up to an egg to hatch pets, which give bonuses. The Meadow egg costs 500 coins'+(isTouch?'.':' (E opens one).')+'\n\nHarvesting also earns XP. Levels give rewards and points to spend in the Keeper tab.'},
+ {title:'Currencies you have early on',text:()=>'Coins: Meadow upgrades, eggs and unlocking islands.\n\nStardust: earned by rebirthing. Buys permanent perks in the Stardust tab.\n\nPearls, embers and shells: gathered on Frost, Ember and Tide Isles. Each buys upgrades there and has its own shop tab.'},
+ {title:'Currencies for later',text:()=>'Moon shards: from Ascending (needs 5 rebirths). Buy Moon perks.\n\nCrowns: from Prestiging after repeated ascensions. Buy Crown upgrades.\n\nEach resets more progress in exchange for bigger boosts.'},
+ {title:'Your goal: rebirth',text:()=>'Rebirth is under Milestones. It resets your coins and Meadow upgrades, but gives stardust and a lasting ×1.5 coins. It also opens the way to Frost Isle (250K coins).\n\nCoins: '+fmt(S.coins)+' / '+fmt(birthCost()),glow:()=>rb.b}
+];
+let step=0,began=-1,doneAt=0,glowing=null;
+try{step=Math.min(+localStorage.getItem('isletut')||0,STEPS.length-1)}catch(e){}
+const setStep=n=>{step=n;doneAt=0;tutLend='';syncSprites();try{localStorage.setItem('isletut',n)}catch(e){}};
+const glow=el=>{if(el===glowing)return;glowing&&glowing.classList.remove('tutglow');glowing=el;el&&el.classList.add('tutglow')};
+go.onclick=()=>{setStep(step+1);go.blur();tick()};
+function tick(){
+ const over=S.stats.rebirths>0||S.births>0;
+ if(over){box.hidden=true;glow(null);if(tutLend){tutLend='';syncSprites()}return}
+ // a wiped save starts the tutorial again
+ if(step>1&&!S.stats.broken){setStep(0);began=-1}
+ const p=hero.position;if(last)moved+=Math.min(2,Math.hypot(p.x-last.x,p.z-last.z));last={x:p.x,z:p.z};
+ const t=STEPS[step];
+ if(began!==step){began=step;moved=0;t.start&&t.start()}
+ box.hidden=false;
+ const head=t.title+' ('+(step+1)+'/'+STEPS.length+')',body=t.text();
+ if(title.textContent!=head)title.textContent=head;
+ if(text.textContent!=body){text.textContent=body}
+ go.hidden=!!t.done||step==STEPS.length-1;
+ glow(t.glow?t.glow():null);
+ if(t.done&&!doneAt&&t.done())doneAt=Date.now()+(t.wait||600);
+ if(doneAt&&Date.now()>=doneAt)setStep(step+1);
+}
+setInterval(tick,200);tick();
+}
 
 // Tell Poki that the game has finished loading.
 Poki.loadingFinished();
