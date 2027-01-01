@@ -56,7 +56,7 @@ canvas{position:fixed;inset:0}
 #list{overflow:auto;min-height:0;touch-action:pan-y;padding:0 3px 3px}
 .card{display:grid;grid-template-columns:1fr auto;column-gap:6px;align-items:baseline;--p:0;--fill:#ff7a59}
 .card[hidden]{display:none}
-.upg{display:flex;flex-direction:column}
+.upg{display:flex;flex-direction:column}.upg[hidden]{display:none}
 #major>.upg{flex:1;min-width:0}
 .qty{display:flex;gap:4px;margin-top:5px}.qty[hidden]{display:none}
 .qty button{flex:1;min-width:0;margin:0;padding:0;text-align:center;font-size:11px;font-weight:800;border-radius:7px}
@@ -1519,7 +1519,7 @@ function ui(){
  tbtns.forEach((o,i)=>{const here=S.isle==i,open=isOpen(i);
   o.d.textContent=here?'You are here':open?'Sail':i==3?(!S.ember.open?'Unlock Ember first':S.births<4?'4 rebirths + 2000 embers':'Unlock: 2000 embers'):i==1?(S.births<1?'1 rebirth + 250K coins':'Unlock: 250K coins'):!S.frost.open?'Unlock Frost first':S.births<3?'3 rebirths + 1500 pearls':'Unlock: 1500 pearls';
   o.b.className=here?'here':open?'':'locked';o.b.disabled=here||(!open&&!canUnlock(i))});
- ups.forEach((u,i)=>{paintBulk(btns[i],u[1],u[2],money(),S[money()]);if(u[0]=='land')btns[i].b.parentNode.hidden=!!S.isle});
+ ups.forEach((u,i)=>{if(u[0]=='land'){btns[i].b.parentNode.hidden=!!S.isle;if(S.isle){btns[i].b.disabled=true;return}}paintBulk(btns[i],u[1],u[2],money(),S[money()])});
  paint(rb,'Rebirth','','+'+fmt(S.coins<birthCost()?5:dustGain())+' stardust, coins ×1.5',fmt(birthCost())+' coins',S.coins,birthCost());
  perks.forEach((k,i)=>paintBulk(pbtns[i],k[1],k[2],'stardust',S.dust));
  shrine.forEach((k,i)=>paintBulk(fbtns[i],k[1],k[2],'pearls',S.pearls));
