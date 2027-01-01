@@ -1329,11 +1329,9 @@ const ups=[
  ['land','Grow the island','Unlock a richer ring',250,14,6],
  ['zap','Storm call (1)','Lightning strikes far targets. Levels recharge it faster',5000,3,5],
  ['rally','Sprite rally (3)','Sprites hit 3x harder. Levels recharge it faster',20000,3,5],
- ['midas','Midas touch (2)','Turns nearby things golden. Levels recharge it faster',50000,3,5],
- ['trade','Meadow boost','',0,1.8,10]];
-const BOOST=[['Ice exports','+5% Meadow coins per level'],['Forged tools','+5% Meadow power per level'],['Lucky shells','+0.5% Meadow golden chance per level']];
-const offHere=u=>u[0]=='land'?!!S.isle:u[0]=='trade'&&!S.isle;
-const IB={axe:8,boots:15,luck:20,reach:25,slam:30,crit:40,gild:60,sprite:50,zap:60,rally:100,midas:150,trade:40};
+ ['midas','Midas touch (2)','Turns nearby things golden. Levels recharge it faster',50000,3,5]];
+const offHere=u=>u[0]=='land'&&!!S.isle;
+const IB={axe:8,boots:15,luck:20,reach:25,slam:30,crit:40,gild:60,sprite:50,zap:60,rally:100,midas:150};
 const upBase=u=>S.isle?IB[u[0]]*(1+(S.isle-1)/2):u[3];
 const birthCost=()=>100000*6**S.births,dustGain=()=>Math.floor(5*Math.sqrt(S.coins/birthCost()));
 function button(fn,where,tone){const b=document.createElement('button'),t=document.createElement('b'),l=document.createElement('em'),d=document.createElement('span'),c=document.createElement('strong');b.className=tone?'card '+tone:'card';b.append(t,c,d,l);$(where).append(b);b.onclick=()=>{fn();b.blur()};return{b,t,l,d,c}}
@@ -1537,18 +1535,10 @@ function skinPic(i){if(skinPics[i])return skinPics[i];
 function skinList(){$('skinlist').textContent='';SKINS.forEach(([name],i)=>{const b=document.createElement('button'),img=new Image();img.src=skinPic(i);img.alt='';b.append(img,name+(i==skin?' (wearing)':''));b.className=i==skin?'on':'';b.onclick=()=>{wear(i);skinList()};$('skinlist').append(b)})}
 wear(skin);
 $('skinbtn').onclick=e=>{menu('skins');skinList();e.target.blur()};$('skinShut').onclick=()=>$('skins').hidden=true;
-// ---- the Meadow boosts section of the Upgrades tab ----
-const boostBox=document.createElement('div'),[boostHead,boostInfo,localHead]=['b','div','b'].map(t=>document.createElement(t));
-boostHead.textContent='Meadow boosts';boostInfo.style.cssText='white-space:pre-line;font-size:12px';
-boostHead.style.cssText=localHead.style.cssText='display:block;margin-top:10px;font-size:15px';
-$('t-coins').insertBefore(boostBox,btns[0].b.parentNode);
-boostBox.append(boostHead,boostInfo,btns[ups.findIndex(u=>u[0]=='trade')].b.parentNode,localHead);
-function paintBoost(){boostBox.hidden=!S.frost.open;
- boostInfo.textContent=S.isle?'Bought here, works on the Meadow. Kept through ascension.':['Buy these on the other islands:',
-  'Frost, Ice exports Lv '+boostLv(0)+': +'+boostLv(0)*5+'% coins',
-  'Ember, Forged tools Lv '+boostLv(1)+': +'+boostLv(1)*5+'% power',
-  'Tide, Lucky shells Lv '+boostLv(2)+': +'+boostLv(2)/2+'% golden chance'].join('\n');
- localHead.textContent=(S.isle?ISLES[S.isle][0]+' Isle':'Meadow')+' upgrades'}
+// ---- Meadow boosts: one in each island's own tab ----
+const boosts=[['Ice exports','+5% Meadow coins per level','pearls',40],['Forged tools','+5% Meadow power per level','embers',60],['Lucky shells','+0.5% Meadow golden chance per level','shells',80]];
+const bbtns=boosts.map(([,,bank,base],i)=>bulk('boost'+i,()=>quote('boost'+i,base,1.8,boostLv(i),10,S[bank]),(n,total)=>{S[bank]-=total;S.iu[i].trade+=n;if(S.auto!=1)sfx.buy()},'t-'+bank));
+function paintBoost(){boosts.forEach(([name,desc,bank],i)=>{bbtns[i].b.parentNode.hidden=!isOpen(i+1);paintBulk(bbtns[i],name,desc,bank,S[bank])})}
 // shop tabs: one per currency
 const TABS=[['coins','Upgrades',''],['stardust','Stardust','Perks kept through rebirths'],['pearls','Pearls','Pearl shrine'],['embers','Embers','Ember forge'],['moon','Moon','Moon perks'],['shells','Shells','Tide altar'],['keeper','Keeper','Talents and mastery'],['sprites','Sprites','What your sprites attack'],['crown','Crowns','Prestige perks']];
 let tab='coins';
@@ -1573,7 +1563,7 @@ function ui(){
  tbtns.forEach((o,i)=>{const here=S.isle==i,open=isOpen(i);
   o.d.textContent=here?'You are here':open?'Sail':i==3?(!S.ember.open?'Unlock Ember first':S.births<4?'4 rebirths + 2000 embers':'Unlock: 2000 embers'):i==1?(S.births<1?'1 rebirth + 250K coins':'Unlock: 250K coins'):!S.frost.open?'Unlock Frost first':S.births<3?'3 rebirths + 1500 pearls':'Unlock: 1500 pearls';
   o.b.className=here?'here':open?'':'locked';o.b.disabled=here||(!open&&!canUnlock(i))});
- ups.forEach((u,i)=>{const off=offHere(u);btns[i].b.parentNode.hidden=off;if(off){btns[i].b.disabled=true;return}const[name,desc]=u[0]=='trade'?BOOST[S.isle-1]:[u[1],u[2]];paintBulk(btns[i],name,desc,money(),S[money()])});paintBoost();
+ ups.forEach((u,i)=>{const off=offHere(u);btns[i].b.parentNode.hidden=off;if(off){btns[i].b.disabled=true;return}paintBulk(btns[i],u[1],u[2],money(),S[money()])});paintBoost();
  paint(rb,'Rebirth','','+'+fmt(S.coins<birthCost()?5:dustGain())+' stardust, coins ×1.5',fmt(birthCost())+' coins',S.coins,birthCost());
  perks.forEach((k,i)=>paintBulk(pbtns[i],k[1],k[2],'stardust',S.dust));
  shrine.forEach((k,i)=>paintBulk(fbtns[i],k[1],k[2],'pearls',S.pearls));
