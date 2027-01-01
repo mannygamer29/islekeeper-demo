@@ -318,13 +318,14 @@ body:has(#cine:not([hidden]),#hatch:not([hidden]),.modal:not([hidden]),#eggmenu:
 #cards label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
 #cards input{width:18px;height:18px;margin:0;flex:none}
 body.touch #cards label{padding:7px 0}
+body.saver .ev::before,body.saver .ev::after{display:none}body.saver #rage,body.saver .ev i{animation:none}
 </style>
 </head>
 <body>
 <div class="p" id="top"><div id="coins"></div><div id="chips"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex-basis:100%"><span class="chip" id="births" style="--c:#ffab4a"></span><span class="chip" id="ascs" style="--c:#c3a6ff"></span><span class="chip" id="prest" style="--c:#ffd84a"></span></span><span id="pearls"></span></div><div id="sub"></div><div id="comboBox" hidden><div id="combo"></div><div class="bar"><i id="cbar"></i></div></div><div id="goalrow"><span id="goal"></span><span id="goalr"></span></div><div class="bar" id="gwrap"><i id="gbar"></i></div></div>
 <div id="side" data-sec="shop"><div id="sheetHead"><button data-sec="shop">Upgrades</button><button data-sec="major">Milestones</button><button data-sec="travel">Islands</button><button id="sheetShut" aria-label="Close">✕</button></div><div class="p" id="travel"></div><div class="p" id="major"><b>Milestones</b></div><div class="p" id="shop"><button id="toggle">Hide upgrades</button><div id="shopBody"><div id="tabs"></div><div id="bal"></div><div id="list"><div id="t-coins"></div><div id="t-stardust"></div><div id="t-pearls"></div><div id="t-embers"></div><div id="t-moon"></div><div id="t-shells"></div><div id="t-crown"></div><div id="t-keeper"></div><div id="t-sprites"></div></div></div></div></div>
 <div id="dock"><div id="dockMenu"><button id="achbtn">Achievements</button><button id="petbtn">Pets</button><button id="statsbtn">Stats</button><button id="skinbtn">Skins</button><button id="gear">Settings</button></div><button id="slam">Slam</button></div><button id="shopBtn">Shop</button><button id="menuBtn">Menu</button><div id="joy" aria-hidden="true"><i></i></div><div id="shade"></div>
-<div class="p modal" id="settings" hidden><b>Settings</b><label id="sensRow">Camera speed<input id="sens" type="range" min=".5" max="3" step=".1" style="width:100%"></label><label id="zoomRow">Camera distance<input id="zoom" type="range" min="8" max="32" step="1" style="width:100%"></label><button id="layout"></button><label class="vol">Music <output id="musOut"></output><input id="musVol" type="range" min="0" max="100" step="5"></label><label class="vol">Sound effects <output id="sfxOut"></output><input id="sfxVol" type="range" min="0" max="100" step="5"></label><button id="lockm"></button><fieldset id="cards"><legend>Pop-up cards</legend></fieldset><div id="danger"></div><button id="close">Close</button></div>
+<div class="p modal" id="settings" hidden><b>Settings</b><label id="sensRow">Camera speed<input id="sens" type="range" min=".5" max="3" step=".1" style="width:100%"></label><label id="zoomRow">Camera distance<input id="zoom" type="range" min="8" max="32" step="1" style="width:100%"></label><button id="layout"></button><button id="saver"></button><label class="vol">Music <output id="musOut"></output><input id="musVol" type="range" min="0" max="100" step="5"></label><label class="vol">Sound effects <output id="sfxOut"></output><input id="sfxVol" type="range" min="0" max="100" step="5"></label><button id="lockm"></button><fieldset id="cards"><legend>Pop-up cards</legend></fieldset><div id="danger"></div><button id="close">Close</button></div>
 <div id="cine" hidden><div id="cineText"><div id="cineT"></div><div id="cineS"></div></div><div id="skip">Click or press Space to skip</div></div><div id="flash"></div>
 <div id="rage" hidden></div><div id="crabPtr" hidden><i></i>🦀</div><div id="toasts" aria-live="polite"></div>
 <div class="p modal" id="achs" hidden><b>Achievements</b><div id="achTabs"><button id="achTodo"></button><button id="achDone"></button></div><div id="achlist"></div><button id="achShut">Close</button></div><div class="p modal" id="pets" hidden><b>Your pets</b><div id="petlist"></div><button id="rarest">Equip 3 rarest</button><button id="petclose">Close</button></div>
@@ -572,8 +573,11 @@ const gain=v=>{S.coins+=v;S.stats.earned+=v},spend=v=>{S.coins-=v;S.stats.spent+
 
 const scene=new THREE.Scene();scene.background=new THREE.Color();scene.fog=new THREE.Fog(0,35,85);
 const cam=new THREE.PerspectiveCamera(45,1,.1,200);
-const R=new THREE.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const mobile=matchMedia('(pointer:coarse)').matches;
+let saver=false;try{saver=localStorage.getItem('islesaver')=='1'}catch(e){}
+let ratio=Math.min(devicePixelRatio,saver?1:mobile?1.5:2),frameNo=0,slowSum=0,slowN=0;
+const R=new THREE.WebGLRenderer({antialias:!saver});
+R.setPixelRatio(ratio);R.shadowMap.enabled=true;R.shadowMap.type=mobile?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 document.body.prepend(R.domElement);
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize=size;size();
@@ -591,7 +595,7 @@ const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.55+vn(p*2.13+17.)*.3+vn(p*4.37+41.)*.15;}
 `;
-const seaGeo=new THREE.PlaneGeometry(220,220,140,140);seaGeo.rotateX(-Math.PI/2);
+const seaGeo=new THREE.PlaneGeometry(220,220,mobile?90:140,mobile?90:140);seaGeo.rotateX(-Math.PI/2);
 const W={uTime:{value:0},uRad:{value:9},deep:{value:new THREE.Color()},shallow:{value:new THREE.Color()},foamCol:{value:new THREE.Color()},glint:{value:new THREE.Color()},hor:{value:scene.background},top:{value:new THREE.Color()}};
 const seaVert=`uniform float uTime,uRad;varying vec3 w;void main(){vec3 p=position;float k=mix(.3,1.,smoothstep(0.,5.,length(p.xz)-uRad-2.));
 p.y+=k*(sin(p.x*.42+p.z*.18+uTime*1.3)*.11+sin(p.z*.55-p.x*.23+uTime*1.05)*.09+sin((p.x+p.z)*.75-uTime*1.9)*.035);
@@ -603,13 +607,20 @@ float ripple(vec2 p){return vn(p*.6+vec2(uTime*.35,uTime*.22))+vn(p*1.5-vec2(uTi
 void main(){
  vec2 p=w.xz;float ang=atan(p.y,p.x),wob=1.+.14*sin(3.*ang+1.)+.08*sin(7.*ang+4.);
  float e=length(p)-uRad-2.1*wob;
+#ifdef LOW
+ float fn=vn(p*2.3+vec2(uTime*.6,-uTime*.4));
+ vec3 c=mix(shallow,deep,smoothstep(-.3,11.,e))+(w.y+1.5)*.22;
+ float foam=1.-smoothstep(.12,.42,e+(fn-.5)*.7);
+ c=mix(c,foamCol,foam);
+ float alpha=max(mix(.4,1.,smoothstep(-.5,1.,e)),foam*.95);
+#else
  float h=ripple(p);vec3 n=normalize(vec3((h-ripple(p+vec2(.15,0.)))*1.6,1.,(h-ripple(p+vec2(0.,.15)))*1.6));
  vec3 V=normalize(cameraPosition-w);
  vec3 c=mix(shallow,deep,smoothstep(-.3,11.,e));
  c*=.92+.16*vn(p*.11+uTime*.04);
  c+=(n.x*.7+n.z)*.11+(w.y+1.5)*.22;
  c=mix(c,mix(hor,top,.4),pow(1.-max(dot(n,V),0.),3.)*.65);
- float ca=pow(1.-abs(vn(p*1.6+uTime*.4)-vn(p*1.6-uTime*.33+7.)),9.);
+ float ca=e<3.5?pow(1.-abs(vn(p*1.6+uTime*.4)-vn(p*1.6-uTime*.33+7.)),9.):0.;
  c+=glint*ca*.22*(1.-smoothstep(-.3,3.5,e));
  float spec=pow(max(dot(n,normalize(V+normalize(vec3(-.3,.75,-.6)))),0.),220.);
  c+=glint*smoothstep(.25,.8,spec)*.55;
@@ -620,6 +631,7 @@ void main(){
  float foam=clamp(max(edge,band*.85),0.,1.);
  c=mix(c,foamCol,foam);
  float alpha=max(mix(.4,1.,smoothstep(-.5,1.,e)),foam*.95);
+#endif
  float far=smoothstep(35.,85.,distance(w,cameraPosition));
  gl_FragColor=vec4(mix(c,hor,far),mix(alpha,1.,far));}`;
 const sea=new THREE.Mesh(seaGeo,new THREE.ShaderMaterial({uniforms:W,transparent:true,vertexShader:seaVert,fragmentShader:seaFrag}));
@@ -682,6 +694,22 @@ function goldKit(){
   // keep light and dark parts distinct by picking the gold shade from the original colour
   mat(col){const h={},k=new THREE.Color(col);k.getHSL(h);const g=h.l<.35?'#c87d00':h.l<.68?'#ffc117':'#ffe56b';
    return mats[g]||(mats[g]=new THREE.MeshPhongMaterial({color:g,emissive:g,emissiveIntensity:.28,specular:'#ffffff',shininess:90,flatShading:true}))}}}
+function mergeParts(root,list){
+ const by=new Map();
+ list.forEach(m=>{const k=m.material.uuid+m.castShadow;by.has(k)||by.set(k,[]);by.get(k).push(m)});
+ by.forEach(ms=>{if(ms.length<2)return;const pos=[],nor=[];
+  ms.forEach(m=>{const x=new THREE.Matrix4();for(let o=m;o!==root;o=o.parent){o.updateMatrix();x.premultiply(o.matrix)}
+   const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(x);
+   for(const v of g.attributes.position.array)pos.push(v);for(const v of g.attributes.normal.array)nor.push(v);g.dispose()});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.userData.own=true;
+  const o=new THREE.Mesh(g,ms[0].material);o.castShadow=ms[0].castShadow;o.receiveShadow=true;root.add(o);ms.forEach(m=>m.parent.remove(m))})}
+// merge island scenery that never moves
+function mergeScenery(){
+ const plain=new Set(Object.values(mats)),list=island.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.children.length&&plain.has(m.material));
+ const pose=t=>{anim.forEach(f=>f(t));return list.map(m=>{m.updateMatrix();return m.matrix.elements.join()})};
+ const a=pose(.37),b=pose(2.11);mergeParts(island,list.filter((m,i)=>a[i]===b[i]))}
+// remove a node and free its merged geometry
+function drop(g){scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry.userData.own)o.geometry.dispose()})}
 function makeNode(t,gold){
  const g=new THREE.Group(),v=new THREE.Group(),Q=shapes(),c=gold?'#ffc117':kinds()[t].col,I=S.isle,pine=t==0&&I<2&&(I==1||Math.random()<.55);g.add(v);v.scale.setScalar(rand(.85,1.15));
  const P=(s,col,x,y,z,sx,sy=sx,sz=sx,glow,to=v)=>{const m=mesh(Q[s],col,x,y,z,to,gold||glow);m.scale.set(sx,sy,sz);if(gold)m.material=goldKit().mat(col);return m};
@@ -725,6 +753,7 @@ function makeNode(t,gold){
   around(7,1.3,(x,z,a,i)=>P('blob','#4a333a',x,.1,z,.2+i%2*.08),.2)}
  else{P('blob','#2b1d4a',0,.05,0,.8,.14,.8);around(7,.42,(x,z,a)=>P('gem','#ff7df2',.22+x,2.2,z,.36,.08,.17,1).rotation.set(0,-a,.8),.45);
   around(5,.45,(x,z,a)=>P('tip','#3a2766',x,.1,z,.14,.6,.14).rotation.set(Math.sin(a)*1.3,0,-Math.cos(a)*1.3))}
+ const parts=[];v.traverse(m=>m.isMesh&&parts.push(m));mergeParts(v,parts);
  if(gold){const k=goldKit(),ring=new THREE.Mesh(k.ring,k.glow);ring.rotation.x=-Math.PI/2;ring.position.y=.07;g.add(ring);
   g.userData.sparks=[...Array(6)].map((_,i)=>{const sp=new THREE.Sprite(k.spark),a=i*1.047,d=rand(.75,1.15);sp.position.set(Math.cos(a)*d,rand(.5,2.7),Math.sin(a)*d);g.add(sp);return sp})}
  return g}
@@ -751,7 +780,7 @@ function diamondize(g){
  const top=mesh(gem(.45),'#eaffff',0,4.6,0,g,1);top.scale.y=1.4}
 function spawn(n){
  const lo=n.t?9+(n.t-1)*6:2.5,hi=9+n.t*6-1.2,[x,z]=freeSpot(lo,hi,n.boss?2.3:1.05,n);
- if(n.g)scene.remove(n.g);
+ if(n.g)drop(n.g);
  n.gold=Math.random()<.04+up().gild*.01+S.sk[2]*.01+(S.isle?0:.005*boostLv(2));n.dia=!n.boss&&n.gold&&Math.random()<.01;n.g=makeNode(n.t,n.gold);
  if(n.dia){diamondize(n.g);announce('diamond','Diamond!','A diamond one appeared, worth 5x a golden one')}n.g.position.set(x,0,z);n.g.rotation.y=rand(0,6);n.g.scale.setScalar(.05);
  n.hp=kinds()[n.t].hp*(S.isle?1:1+S.births*.5);n.max=n.hp;n.dead=n.shake=0;scene.add(n.g)}
@@ -999,9 +1028,9 @@ function build(keep){
  anim=[];
  const r=radius();
  W.uRad.value=r;W.deep.value.set(th('#12679c','#27507f','#571a2b'));W.shallow.value.set(th('#4fdcc6','#96dcea','#f2662c'));W.foamCol.value.set(th('#f6ffff','#ffffff','#ffd27a'));W.glint.value.set(th('#fff6d0','#e8f8ff','#ffb04a'));day.set(th('#b6e8f2','#cfdcf5','#e8a487'));flakes.material.color.set(th('#fff3a0','#ffffff','#ff9a3d'));
- terrain(r);decorate(r);
+ terrain(r);decorate(r);mergeScenery();
  beacon.visible=!!S.frost.beacon;
- const boss=keep&&nodes.find(n=>n.boss);nodes.forEach(n=>n!==boss&&scene.remove(n.g));nodes=boss?[boss]:[];
+ const boss=keep&&nodes.find(n=>n.boss);nodes.forEach(n=>n!==boss&&drop(n.g));nodes=boss?[boss]:[];
  if(chest.visible&&(Math.hypot(chest.position.x,chest.position.z)>r-1||gap(chest.position.x,chest.position.z,1,blocks())<0))placeChest();
  for(let t=0;t<=(S.isle?2:Math.min(S.up.land,6));t++)for(let i=0;i<10+t*2;i++){const n={t};spawn(n);nodes.push(n)}
  if(!boss&&S.hunt[S.isle]>=huntNeed())guardian();syncSprites()}
@@ -1062,10 +1091,10 @@ function syncSprites(){
  while(sprites.length>want)scene.remove(sprites.pop().m)}
 
 const bits=[],bitGeo=box(.18,.18,.18);
-function burst(p,c,count){for(let i=0;i<count&&bits.length<150;i++){const m=mesh(bitGeo,c,p.x,1,p.z);bits.push({m,vx:rand(-3,3),vy:rand(3,7),vz:rand(-3,3),t:.8})}}
+function burst(p,c,count){for(let i=0;i<count&&bits.length<(saver?25:mobile?80:150);i++){const m=mesh(bitGeo,c,p.x,1,p.z);m.castShadow=false;bits.push({m,vx:rand(-3,3),vy:rand(3,7),vz:rand(-3,3),t:.8})}}
 const pops=[];
 function pop(p,text,color='#ffe96b',s=1){
- if(pops.length>30)return;
+ if(pops.length>(saver?8:mobile?16:30))return;
  const c=document.createElement('canvas');c.width=256;c.height=64;
  const x=c.getContext('2d');x.font='800 44px "Baloo 2",sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#17324a';x.strokeText(text,128,48);x.fillStyle=color;x.fillText(text,128,48);
  const o=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
@@ -1480,12 +1509,12 @@ function deep(n){
  if(mlv(k)>was)announce('goal','Mastery '+mlv(k),kinds()[n.t].name+' are now worth more');
  levelRewards();
  if(keeperLv()>lv)announce('goal','Keeper level '+keeperLv(),'Spend your talent point in the Keeper tab');
- if(n.boss){nodes=nodes.filter(x=>x!==n);scene.remove(n.g);S.relic[i]++;S.hunt[i]=0;S.woke[i]=0;sfx.fanfare();announce('loot','Guardian defeated!','Relic '+S.relic[i]+': '+RELICS[i]);return}
+ if(n.boss){nodes=nodes.filter(x=>x!==n);drop(n.g);S.relic[i]++;S.hunt[i]=0;S.woke[i]=0;sfx.fanfare();announce('loot','Guardian defeated!','Relic '+S.relic[i]+': '+RELICS[i]);return}
  if(++S.hunt[i]>=huntNeed()&&!nodes.some(x=>x.boss))guardian()}
 // a giant golden resource of the richest kind unlocked here; it stays until beaten
 function guardian(){
  const n={t:Math.max(...nodes.map(x=>x.t)),boss:true};spawn(n);
- const at=n.g.position;scene.remove(n.g);n.g=makeNode(n.t,true);n.g.position.copy(at);n.g.children[0].scale.multiplyScalar(2.3);scene.add(n.g);
+ const at=n.g.position;drop(n.g);n.g=makeNode(n.t,true);n.g.position.copy(at);n.g.children[0].scale.multiplyScalar(2.3);scene.add(n.g);
  n.gold=false;n.hp=Math.max(kinds()[n.t].hp*30,power()*40)*(1+.25*S.relic[S.isle]);n.max=n.hp;nodes.push(n);
  if(!S.woke[S.isle]){S.woke[S.isle]=1;sfx.slam();announce('crab','A Guardian rises!','Break the giant golden '+kinds()[n.t].name.replace(/s$/,''))}}
 // the Keeper tab
@@ -1506,9 +1535,8 @@ function hpBars(){
    n.bar={g:n.g,back,fill}}
   const{back,fill}=n.bar,w=n.boss?2.8:1.2,r=Math.max(.001,Math.min(1,n.hp/n.max));
   back.scale.set(w+.08,.2,1);fill.scale.set(w*r,.12,1);fill.center.x=.5/r;fill.material=hpMats[r>.5?1:r>.25?2:3];
-  back.visible=fill.visible=!cine}
- requestAnimationFrame(hpBars)}
-requestAnimationFrame(hpBars);
+  back.visible=fill.visible=!cine&&(r<1||!(mobile||saver))}
+}
 // ---- sprite targeting ----
 const topTier=()=>S.isle?2:Math.min(S.up.land,6),wanted=()=>S.target[S.isle].filter(t=>t<=topTier());
 const tButton=fn=>{const b=document.createElement('button');$('t-sprites').append(b);b.onclick=()=>{fn();ui();save();b.blur()};return b};
@@ -1532,7 +1560,7 @@ function goldBeam(at){const m=additive({vertexColors:true}),o=new THREE.Mesh(pil
 function cast(i){const[k,,base,per]=ABIL[i],lv=abLv(k),p=hero.position;if(cine||!lv||acd[k]>0)return;
  const near=nodes.filter(n=>!n.dead).sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p));
  if(k=='zap')near.slice(0,3+lv).forEach(n=>{bolt(n.g.position);burst(n.g.position,'#9ff3ff',12);hit(n,power()*6,true)});
- if(k=='midas')near.filter(n=>!n.gold&&!n.boss).slice(0,2+lv).forEach(n=>{const old=n.g;n.g=makeNode(n.t,true);n.g.position.copy(old.position);scene.remove(old);scene.add(n.g);n.gold=true;burst(n.g.position,'#ffe14a',10);goldBeam(n.g.position)});
+ if(k=='midas')near.filter(n=>!n.gold&&!n.boss).slice(0,2+lv).forEach(n=>{const old=n.g;n.g=makeNode(n.t,true);n.g.position.copy(old.position);drop(old);scene.add(n.g);n.gold=true;burst(n.g.position,'#ffe14a',10);goldBeam(n.g.position)});
  if(k=='rally'){rallyT=6;sprites.forEach(q=>ringFx(q.m.position,'#ff7df2',2,.6))}
  ringFx(p,{zap:'#8fe9ff',midas:'#ffd23f',rally:'#ff7df2'}[k],k=='midas'?9:6,.6);
  acd[k]=base-per*(lv-1);shake=.2;tone(500,1200,.25,'triangle',.1)}
@@ -1580,7 +1608,10 @@ function drawTabs(){
  TABS.forEach(([id,,about],i)=>{const panel=$('t-'+id),b=tabBtns[i];panel.hidden=id!=tab;b.hidden=!shown[id];
   b.className=(id==tab?'on':'')+(id!=tab&&panel.querySelector('.card:not(:disabled):not(.auto)')?' can':'');
   if(id==tab)$('bal').textContent=id=='coins'?(S.isle?ISLES[S.isle][0]+' only: '+fmt(S[money()])+' '+money():'Meadow only, reset on rebirth'):id=='sprites'?about:about+': '+fmt(have[id])+' '+unit[id]})}
-function ui(){
+var uiTimer=0,uiAt=0;
+function ui(){if(uiTimer)return;const wait=(saver?300:120)-(performance.now()-uiAt);if(wait<=0)uiNow();else uiTimer=setTimeout(uiNow,wait)}
+function uiNow(){uiTimer=0;uiAt=performance.now();paintUI()}
+function paintUI(){
  award();paintKeeper();paintTargets();
  $('births').textContent='Rebirths '+S.births;$('ascs').textContent='Ascensions '+pDone();$('prest').textContent='Prestiges '+S.prestiges;$('births').classList.toggle('zero',!S.births);$('ascs').classList.toggle('zero',!pDone());$('prest').classList.toggle('zero',!S.prestiges);paintAuto();paintArb();
  const n=document.createElement('small');n.textContent=money();$('coins').replaceChildren(fmt(S[money()]),n);
@@ -1985,7 +2016,9 @@ function meteorFrame(dt){
   m.position.set(Math.cos(a)*r+10-d*20,22-d*20,Math.sin(a)*r);m.scale.setScalar(Math.sin(d*Math.PI))})}
 function loop(now){
  requestAnimationFrame(loop);
- const dt=Math.min((now-last)/1000,.05);last=now;time+=dt;
+ const ms=now-last;if(ms<(saver?31:15))return;
+ const dt=Math.min(ms/1000,.05);last=now;time+=dt;
+ if(!saver&&ms<200){slowSum+=ms;if(++slowN==120){if(slowSum/120>22&&ratio>1)R.setPixelRatio(ratio=Math.max(1,ratio-.25));slowSum=slowN=0}}
  let x=joy.x+!!(keys.KeyD||keys.ArrowRight)-!!(keys.KeyA||keys.ArrowLeft);
  let z=joy.y+!!(keys.KeyS||keys.ArrowDown)-!!(keys.KeyW||keys.ArrowUp);
  const l=Math.hypot(x,z),p=hero.position;
@@ -2017,20 +2050,20 @@ function loop(now){
   const flap=Math.sin(time*22+i*1.7)*.6;s.wings[0].rotation.y=-flap;s.wings[1].rotation.y=flap});
 
  if(comboT>0&&(comboT-=dt)<=0)combo=0;
- $('combo').textContent=combo?`Combo ${combo}, coins ×${comboMult().toFixed(1)}`:'Harvest to build a combo';
- if(frenzy>0){frenzy-=dt;$('combo').textContent='Frenzy ×3 for '+Math.ceil(frenzy)+'s';if(frenzy<=0)ui()}
+ if(frenzy>0){frenzy-=dt;if(frenzy<=0)ui()}
+ setText($('combo'),frenzy>0?'Frenzy ×3 for '+Math.ceil(frenzy)+'s':combo?`Combo ${combo}, coins ×${comboMult().toFixed(1)}`:'Harvest to build a combo');
  if(!chest.visible){if((chestT-=dt)<=0){placeChest();chest.visible=true;announce('chest','Treasure ahoy!','A chest washed up. Find the beam of light')}}else if(chest.position.distanceTo(p)<1.6)openChest();
  events(dt,p);abilFrame(dt);
  $('rage').hidden=frenzy<=0;
  $('cbar').style.width=Math.max(0,comboT/3.5*100)+'%';$('comboBox').hidden=!combo&&frenzy<=0;
- cool=Math.max(0,cool-dt);$('slam').disabled=cool>0;$('slam').textContent=cool>0?Math.ceil(cool):'Slam';$('slam').style.setProperty('--cd',cool/(slamCd()));
+ cool=Math.max(0,cool-dt);$('slam').disabled=cool>0;setText($('slam'),cool>0?String(Math.ceil(cool)):'Slam');$('slam').style.setProperty('--cd',cool/(slamCd()));
  if(wave.visible){wave.scale.x=wave.scale.y+=dt*16;if(wave.scale.x>5)wave.visible=false}
  for(let i=bits.length;i--;){const b=bits[i];b.t-=dt;b.vy-=18*dt;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;b.m.rotation.x+=dt*8;if(b.t<=0){scene.remove(b.m);bits.splice(i,1)}}
  for(let i=pops.length;i--;){const o=pops[i];o.t-=dt;o.s.position.y+=dt*1.5;o.s.material.opacity=Math.min(1,o.t*2);if(o.t<=0){scene.remove(o.s);o.s.material.map.dispose();o.s.material.dispose();pops.splice(i,1)}}
 
  W.uTime.value=time;sky.position.copy(cam.position);animateFx(time);
  const f=flakeGeo.attributes.position;
- for(let i=0;i<f.count;i++){f.setY(i,(f.getY(i)+th(.35,-1.6,1.2)*dt+12)%12);f.setX(i,f.getX(i)+Math.sin(time+i)*dt*.3)}
+ if(flakes.visible)for(let i=0;i<f.count;i++){f.setY(i,(f.getY(i)+th(.35,-1.6,1.2)*dt+12)%12);f.setX(i,f.getX(i)+Math.sin(time+i)*dt*.3)}
  f.needsUpdate=true;flakes.position.set(p.x,0,p.z);
  anim.forEach(f=>f(time));
  const eve=Math.max(0,Math.sin(time*.04))**2;
@@ -2044,7 +2077,18 @@ function loop(now){
  const k=dist*far,flat=Math.cos(pitch)*k;
  cam.position.set(focus.x+Math.sin(yaw)*flat+rand(-shake,shake),Math.sin(pitch)*k,focus.z+Math.cos(yaw)*flat+rand(-shake,shake));cam.lookAt(focus.x,1,focus.z);
  meteorFrame(dt);standFrame();petFrame(dt);cineFrame(dt);cloudFrame(dt);crabFrame();joyFrame();
+ hpBars();if(frameNo++%2==0)R.shadowMap.needsUpdate=true;
  R.render(scene,cam)}
+function setText(el,t){if(el.textContent!==t)el.textContent=t}
+function applySaver(){
+ R.setPixelRatio(ratio=Math.min(devicePixelRatio,saver?1:mobile?1.5:2));slowSum=slowN=0;
+ sun.castShadow=!saver;R.shadowMap.needsUpdate=true;flakes.visible=!saver;
+ clouds.forEach((c,i)=>c.visible=!saver||i%3==0);
+ sea.material.defines=saver?{LOW:''}:{};sea.material.needsUpdate=true;
+ document.body.classList.toggle('saver',saver);
+ $('saver').textContent='Battery saver: '+(saver?'On':'Off')}
+$('saver').onclick=()=>{saver=!saver;try{localStorage.setItem('islesaver',saver?'1':'0')}catch(e){}applySaver();$('saver').blur()};
+applySaver();
 applyLayout();
 if(isTouch)$('msg').textContent='Drag to move, use a second finger to look around. Stand by things to harvest. Tap Slam to smash.';
 build();syncSprites();beat();
