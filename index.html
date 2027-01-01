@@ -312,13 +312,19 @@ body.compact.drawer #tut{top:8px;bottom:auto;max-height:28vh;z-index:7}
 body.compact.land.drawer #tut{left:8px;transform:none;width:calc(40% - 16px);max-height:80vh}
 body:has(#cine:not([hidden]),#hatch:not([hidden]),.modal:not([hidden]),#eggmenu:not([hidden])) #tut{visibility:hidden}
 .tutglow{outline:4px solid #ffe14a!important;outline-offset:3px}
+#settings .vol{display:block;margin-top:8px}
+#settings .vol input{width:100%}
+#cards{margin:10px 0;padding:4px 10px 8px;text-align:left;border:2px solid currentColor;border-radius:10px}
+#cards label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+#cards input{width:18px;height:18px;margin:0;flex:none}
+body.touch #cards label{padding:7px 0}
 </style>
 </head>
 <body>
 <div class="p" id="top"><div id="coins"></div><div id="chips"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex-basis:100%"><span class="chip" id="births" style="--c:#ffab4a"></span><span class="chip" id="ascs" style="--c:#c3a6ff"></span><span class="chip" id="prest" style="--c:#ffd84a"></span></span><span id="pearls"></span></div><div id="sub"></div><div id="comboBox" hidden><div id="combo"></div><div class="bar"><i id="cbar"></i></div></div><div id="goalrow"><span id="goal"></span><span id="goalr"></span></div><div class="bar" id="gwrap"><i id="gbar"></i></div></div>
 <div id="side" data-sec="shop"><div id="sheetHead"><button data-sec="shop">Upgrades</button><button data-sec="major">Milestones</button><button data-sec="travel">Islands</button><button id="sheetShut" aria-label="Close">✕</button></div><div class="p" id="travel"></div><div class="p" id="major"><b>Milestones</b></div><div class="p" id="shop"><button id="toggle">Hide upgrades</button><div id="shopBody"><div id="tabs"></div><div id="bal"></div><div id="list"><div id="t-coins"></div><div id="t-stardust"></div><div id="t-pearls"></div><div id="t-embers"></div><div id="t-moon"></div><div id="t-shells"></div><div id="t-crown"></div><div id="t-keeper"></div><div id="t-sprites"></div></div></div></div></div>
 <div id="dock"><div id="dockMenu"><button id="achbtn">Achievements</button><button id="petbtn">Pets</button><button id="statsbtn">Stats</button><button id="skinbtn">Skins</button><button id="gear">Settings</button></div><button id="slam">Slam</button></div><button id="shopBtn">Shop</button><button id="menuBtn">Menu</button><div id="joy" aria-hidden="true"><i></i></div><div id="shade"></div>
-<div class="p modal" id="settings" hidden><b>Settings</b><label id="sensRow">Camera speed<input id="sens" type="range" min=".5" max="3" step=".1" style="width:100%"></label><label id="zoomRow">Camera distance<input id="zoom" type="range" min="8" max="32" step="1" style="width:100%"></label><button id="layout"></button><button id="mute">Sound</button><button id="music">Music</button><button id="lockm"></button><div id="danger"></div><button id="close">Close</button></div>
+<div class="p modal" id="settings" hidden><b>Settings</b><label id="sensRow">Camera speed<input id="sens" type="range" min=".5" max="3" step=".1" style="width:100%"></label><label id="zoomRow">Camera distance<input id="zoom" type="range" min="8" max="32" step="1" style="width:100%"></label><button id="layout"></button><label class="vol">Music <output id="musOut"></output><input id="musVol" type="range" min="0" max="100" step="5"></label><label class="vol">Sound effects <output id="sfxOut"></output><input id="sfxVol" type="range" min="0" max="100" step="5"></label><button id="lockm"></button><fieldset id="cards"><legend>Pop-up cards</legend></fieldset><div id="danger"></div><button id="close">Close</button></div>
 <div id="cine" hidden><div id="cineText"><div id="cineT"></div><div id="cineS"></div></div><div id="skip">Click or press Space to skip</div></div><div id="flash"></div>
 <div id="rage" hidden></div><div id="crabPtr" hidden><i></i>🦀</div><div id="toasts" aria-live="polite"></div>
 <div class="p modal" id="achs" hidden><b>Achievements</b><div id="achTabs"><button id="achTodo"></button><button id="achDone"></button></div><div id="achlist"></div><button id="achShut">Close</button></div><div class="p modal" id="pets" hidden><b>Your pets</b><div id="petlist"></div><button id="rarest">Equip 3 rarest</button><button id="petclose">Close</button></div>
@@ -1108,7 +1114,10 @@ const heroSpeed=()=>(5.5+up().boots*.6+on(1,S.frost.gale*.8))*(1+petBoost('speed
 const need=()=>10+Math.min(S.goal.k,30)*3;
 const reward=()=>tiers[S.goal.t].val*need()*mult();
 let AC,muted=false;
-try{muted=localStorage.getItem('islemute')=='1'}catch(e){}
+// volumes run 0 to 1; old on/off choices carry over
+function loadVol(key,oldKey,offValue){try{const v=localStorage.getItem(key);if(v!==null)return Math.max(0,Math.min(1,+v||0));if(localStorage.getItem(oldKey)==offValue)return 0}catch(e){}return 1}
+let sfxVol=loadVol('islesfxvol','islemute','1'),musVol=loadVol('islemusvol','islemusic','0');
+muted=!sfxVol;
 // ---- audio engine: music and sound-effect buses share a compressor and reverb ----
 let A;
 const hz=m=>440*2**((m-69)/12);
@@ -1117,7 +1126,7 @@ function wake(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContex
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3}
   const n=nz.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
   rev.buffer=ir;comp.connect(out).connect(AC.destination);rev.connect(wet).connect(comp);
-  A={out,nz,mus:G(.8),sfx:G(muted?0:1),ms:G(.35),ss:G(.12)};
+  A={out,nz,mus:G(.8*musVol),sfx:G(sfxVol),ms:G(.35),ss:G(.12)};
   A.mus.connect(comp);A.mus.connect(A.ms).connect(rev);A.sfx.connect(comp);A.sfx.connect(A.ss).connect(rev);
   // looping bed for surf, wind or lava
   const src=AC.createBufferSource();src.buffer=nz;src.loop=true;A.bf=AC.createBiquadFilter();A.bg=G(0);src.connect(A.bf).connect(A.bg).connect(A.sfx);src.start()}
@@ -1148,12 +1157,13 @@ const sfx={
  buy:snd(t=>[88,95].forEach((m,n)=>bell(hz(m),t+n*.07,.3,.07))),
  fanfare:snd(t=>{[72,76,79,84].forEach((m,n)=>{mallet(hz(m),t+n*.08,.4,.09);bell(hz(m+12),t+n*.08,.5,.025)});[60,67,76].forEach(m=>voice(hz(m),t+.3,.8,.03,'sawtooth',{a:.05,lp:1800,det:8}))}),
  step:snd((t,r)=>{const i=S.isle;noise(t,i==1?.11:.07,[.05,.09,.06,.07][i],[1400,3800,450,900][i]*r,i==2?'lowpass':'bandpass')})};
-const muteText=()=>$('mute').textContent=muted?'Sound effects off':'Sound effects on';muteText();
-$('mute').onclick=e=>{muted=!muted;muteText();try{localStorage.setItem('islemute',muted?'1':'0')}catch(x){}e.target.blur()};
 let musicOn=true,step=0;
-try{musicOn=localStorage.getItem('islemusic')!='0'}catch(e){}
-const musicText=()=>$('music').textContent=musicOn?'Music on':'Music off';musicText();
-$('music').onclick=e=>{musicOn=!musicOn;musicText();try{localStorage.setItem('islemusic',musicOn?'1':'0')}catch(x){}e.target.blur()};
+musicOn=musVol>0;
+function volSlider(id,out,key,v,set){const el=$(id),show=x=>$(out).textContent=x?Math.round(x*100)+'%':'Off';el.value=v*100;show(v);
+ el.oninput=()=>{const x=el.value/100;set(x);show(x);try{localStorage.setItem(key,x)}catch(e){}};
+ el.onchange=()=>{if(key=='islesfxvol')sfx.buy();el.blur()}}
+volSlider('musVol','musOut','islemusvol',musVol,x=>{musVol=x;musicOn=x>0});
+volSlider('sfxVol','sfxOut','islesfxvol',sfxVol,x=>{sfxVol=x;muted=!x});
 // ---- soundtrack: one arrangement per island, 4-bar sections, 16 steps to a bar ----
 const M=(r,q=0)=>[r,r+(q?3:4),r+7];
 const songs=[
@@ -1199,7 +1209,7 @@ function ambience(i,t){
 }
 function beat(){
  if(A){const t=AC.currentTime,i=S.isle,hide=document.hidden;
-  A.out.gain.setTargetAtTime(hide?0:1,t,.05);A.sfx.gain.setTargetAtTime(muted?0:1,t,.05);A.mus.gain.setTargetAtTime(musicOn?.8:0,t,.1);
+  A.out.gain.setTargetAtTime(hide?0:1,t,.05);A.sfx.gain.setTargetAtTime(sfxVol,t,.05);A.mus.gain.setTargetAtTime(.8*musVol,t,.1);
   if(AC.state=='running'&&!hide){
    if(i!=isleNow){isleNow=i;step=0;next=t+.1}
    const s=songs[i],len=15/s.bpm;if(next<t)next=t+.05;
@@ -1214,7 +1224,7 @@ function award(){const got=trophies.filter(([k,v],i)=>!S.ach.includes(i)&&value(
 function toast(name,text){
  if(cine){setTimeout(()=>toast(name,text),500);return}
  const d=document.createElement('div'),h=document.createElement('small'),b=document.createElement('b'),r=document.createElement('span');
- d.className='p toast';h.textContent='Achievement unlocked';b.textContent=name;r.textContent=text;d.append(h,b,r);$('toasts').append(d);setTimeout(()=>d.remove(),5000)}
+ d.className='p toast';h.textContent='Achievement unlocked';b.textContent=name;r.textContent=text;d.append(h,b,r);if(!hiddenCards.achievement){$('toasts').append(d);setTimeout(()=>d.remove(),5000)}}
 const chest=new THREE.Group();scene.add(chest);chest.visible=false;
 const fx=[];
 function beam(h,r,color,parent,base=0){const g=new THREE.Group();g.position.y=base;parent.add(g);
@@ -1307,11 +1317,18 @@ function events(dt,p){
   if(s.t<=0){scene.remove(m,s.ring);stars.splice(i,1)}}}
 const EVENT_ICONS={diamond:'💎',chest:'🎁',loot:'💰',meteor:'🌠',crab:'🦀',frenzy:'🔥',goal:'🎯'};
 const JINGLES={chest:[523,659,784],meteor:[1047,784,523,392],crab:[330,440,330,554]};
+const CARDS={level:'Level rewards',keeper:'Keeper level up',mastery:'Mastery level up',goal:'Goal complete',achievement:'Achievements',diamond:'Diamond appears',crab:'Golden crab',chest:'Treasure chests',frenzy:'Frenzy',meteor:'Meteor shower',guardian:'Guardians'};
+let hiddenCards={};try{hiddenCards=JSON.parse(localStorage.getItem('islecards'))||{}}catch(e){}
+for(const[k,name]of Object.entries(CARDS)){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!hiddenCards[k];
+ c.onchange=()=>{hiddenCards[k]=!c.checked;try{localStorage.setItem('islecards',JSON.stringify(hiddenCards))}catch(e){}c.blur()};
+ l.append(c,name);$('cards').append(l)}
+// which switch a card belongs to
+const cardKey=(kind,title)=>/Guardian/.test(title)?'guardian':/^Keeper level/.test(title)?'keeper':/^Mastery/.test(title)?'mastery':/^Level /.test(title)?'level':kind=='loot'?'chest':kind;
 function announce(kind,title,text){
  if(cine){setTimeout(()=>announce(kind,title,text),500);return}
  const d=document.createElement('div');d.className='ev '+kind;d.innerHTML='<i></i><div><b></b><span></span></div>';
  d.querySelector('i').textContent=EVENT_ICONS[kind];d.querySelector('b').textContent=title;d.querySelector('span').textContent=text;
- $('toasts').append(d);setTimeout(()=>d.remove(),4500);
+ if(!hiddenCards[cardKey(kind,title)]){$('toasts').append(d);setTimeout(()=>d.remove(),4500)}
  (JINGLES[kind]||[]).forEach((f,i)=>tone(f,f,.18,'triangle',.09,i*.11))}
 function say(t){$('msg').textContent=t;$('msg').hidden=false;msgT=5}
 function hit(n,d,byHero){
