@@ -93,7 +93,7 @@ body:has(.modal:not([hidden])) #shade{display:block}
 @media(min-width:601px){#msg{max-width:calc(100% - 540px);min-width:200px}}
 #cine{position:fixed;inset:0;z-index:10;cursor:pointer;color:#fff6df;text-align:center;text-shadow:0 3px 0 #07101c,0 0 12px #07101c}
 #cine[hidden]{display:none}
-body:has(#cine:not([hidden])) :is(.p,#dock,#dock button,#side,#menuBtn,#shopBtn,#joy,#dockMenu){visibility:hidden}
+body:has(#cine:not([hidden])) :is(.p,#dock,#dock button,#side,#menuBtn,#shopBtn,#joy,#dockMenu,#abil){visibility:hidden}
 #cine::before,#cine::after{content:"";position:absolute;left:0;right:0;height:10%;background:#07101c;animation:bar .5s ease-out}
 #cine::before{top:0}#cine::after{bottom:0}
 #cineText{position:absolute;left:12px;right:12px;top:16%;animation:title .7s .4s both cubic-bezier(.2,1.6,.4,1)}
@@ -289,16 +289,25 @@ body.compact #eggList figure{font-size:11px}
 body.compact #eggList img{max-height:62px;object-fit:contain}
 body.compact #eggmenu>button:not(#eggShut){margin-top:6px;padding:5px 3px;font-size:11px;line-height:1.15;min-height:42px}
 body.compact.land #eggmenu:not([hidden]){left:auto;transform:none;right:calc(108px + var(--sr));top:calc(8px + var(--st));width:min(340px,calc(100% - 356px - var(--sl) - var(--sr)));min-width:250px;max-height:calc(100% - 56px - var(--sb))}
+#abil{position:fixed;left:108px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:5}
+#abil button{width:56px;height:56px;border-radius:50%;margin:0;padding:0;text-align:center;font-size:14px;font-weight:800;box-shadow:0 4px 0 var(--edge)}
+body.compact #abil{left:auto;right:calc(104px + env(safe-area-inset-right,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+body.compact #msg{max-width:calc(100% - 180px)}
+#dock{gap:8px}#skinbtn::before{content:"👕"}
+#skins{left:50%;top:50%;transform:translate(-50%,-50%);width:260px;text-align:center;z-index:5}
+body.compact #skins{z-index:8}
+#t-sprites button.on{outline:3px solid #ff7a59}
 </style>
 </head>
 <body>
 <div class="p" id="top"><div id="coins"></div><div id="chips"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex-basis:100%"><span class="chip" id="births" style="--c:#ffab4a"></span><span class="chip" id="ascs" style="--c:#c3a6ff"></span><span class="chip" id="prest" style="--c:#ffd84a"></span></span><span id="pearls"></span></div><div id="sub"></div><div id="comboBox" hidden><div id="combo"></div><div class="bar"><i id="cbar"></i></div></div><div id="goalrow"><span id="goal"></span><span id="goalr"></span></div><div class="bar" id="gwrap"><i id="gbar"></i></div></div>
-<div id="side" data-sec="shop"><div id="sheetHead"><button data-sec="shop">Upgrades</button><button data-sec="major">Milestones</button><button data-sec="travel">Islands</button><button id="sheetShut" aria-label="Close">✕</button></div><div class="p" id="travel"></div><div class="p" id="major"><b>Milestones</b></div><div class="p" id="shop"><button id="toggle">Hide upgrades</button><div id="shopBody"><div id="tabs"></div><div id="bal"></div><div id="list"><div id="t-coins"></div><div id="t-stardust"></div><div id="t-pearls"></div><div id="t-embers"></div><div id="t-moon"></div><div id="t-shells"></div><div id="t-crown"></div><div id="t-keeper"></div></div></div></div></div>
-<div id="dock"><div id="dockMenu"><button id="achbtn">Achievements</button><button id="petbtn">Pets</button><button id="statsbtn">Stats</button><button id="gear">Settings</button></div><button id="slam">Slam</button></div><button id="shopBtn">Shop</button><button id="menuBtn">Menu</button><div id="joy" aria-hidden="true"><i></i></div><div id="shade"></div>
+<div id="side" data-sec="shop"><div id="sheetHead"><button data-sec="shop">Upgrades</button><button data-sec="major">Milestones</button><button data-sec="travel">Islands</button><button id="sheetShut" aria-label="Close">✕</button></div><div class="p" id="travel"></div><div class="p" id="major"><b>Milestones</b></div><div class="p" id="shop"><button id="toggle">Hide upgrades</button><div id="shopBody"><div id="tabs"></div><div id="bal"></div><div id="list"><div id="t-coins"></div><div id="t-stardust"></div><div id="t-pearls"></div><div id="t-embers"></div><div id="t-moon"></div><div id="t-shells"></div><div id="t-crown"></div><div id="t-keeper"></div><div id="t-sprites"></div></div></div></div></div>
+<div id="dock"><div id="dockMenu"><button id="achbtn">Achievements</button><button id="petbtn">Pets</button><button id="statsbtn">Stats</button><button id="skinbtn">Skins</button><button id="gear">Settings</button></div><button id="slam">Slam</button></div><button id="shopBtn">Shop</button><button id="menuBtn">Menu</button><div id="joy" aria-hidden="true"><i></i></div><div id="shade"></div>
 <div class="p modal" id="settings" hidden><b>Settings</b><label id="sensRow">Camera speed<input id="sens" type="range" min=".5" max="3" step=".1" style="width:100%"></label><label id="zoomRow">Camera distance<input id="zoom" type="range" min="8" max="32" step="1" style="width:100%"></label><button id="layout"></button><button id="mute">Sound</button><button id="music">Music</button><button id="lockm"></button><div id="danger"></div><button id="close">Close</button></div>
 <div id="cine" hidden><div id="cineText"><div id="cineT"></div><div id="cineS"></div></div><div id="skip">Click or press Space to skip</div></div><div id="flash"></div>
 <div id="rage" hidden></div><div id="crabPtr" hidden><i></i>🦀</div><div id="toasts" aria-live="polite"></div>
 <div class="p modal" id="achs" hidden><b>Achievements</b><div id="achTabs"><button id="achTodo"></button><button id="achDone"></button></div><div id="achlist"></div><button id="achShut">Close</button></div><div class="p modal" id="pets" hidden><b>Your pets</b><div id="petlist"></div><button id="rarest">Equip 3 rarest</button><button id="petclose">Close</button></div>
+<div class="p modal" id="skins" hidden><b>Skins</b><div id="skinlist"></div><button id="skinShut">Close</button></div>
 <div class="p modal" id="statsm" hidden><b>Statistics</b><div id="statlist"></div><button id="statShut">Close</button></div>
 <div class="p" id="eggmenu" hidden><b id="eggTitle"></b><button id="eggShut" aria-label="Close egg menu">✕</button><div id="eggList"></div><button id="eggBuy"></button><button id="eggBuy3"></button><button id="eggAuto"></button></div>
 <div id="hatch" hidden><div id="eggs"></div><small id="hGo"></small><button id="hStop" hidden>Stop auto hatch</button></div>
@@ -398,7 +407,8 @@ document.addEventListener("visibilitychange", () => Poki.syncGameplay());
 window.addEventListener("blur", () => Poki.syncGameplay());
 window.addEventListener("focus", () => Poki.syncGameplay());
 
-const fresh = () => ({lvPaid:0,auto:0,prestiges:0,ascBase:0,crowns:0,crown:{royal:0,titan:0,legion:0,wisdom:0,hunter:0},mast:{},xp:0,sk:[0,0,0,0],relic:[0,0,0,0],hunt:[0,0,0,0],shells:0,sea:{open:0,trident:0,fortune:0,shoal:0},coins:0,up:{axe:0,boots:0,luck:0,reach:0,sprite:0,land:0,slam:0,crit:0,gild:0},births:0,dust:0,pearls:0,isle:0,embers:0,ember:{open:0,fury:0,forge:0,crew:0},shards:0,moon:{bless:0,might:0,memory:0},frost:{open:0,pick:0,tide:0,gale:0,beacon:0},seen:0,perks:{might:0,wealth:0,head:0,keeper:0},goal:{k:0,t:0,have:0},ach:[],stats:{broken:0,gold:0,chests:0,crabs:0,stars:0,asc:0,meadow:0,frost:0,ember:0,pearls:0,embers:0,eggs:0,earned:0,spent:0,rebirths:0,tide:0,shells:0},pets:{},team:[]});
+const fu=()=>({axe:0,boots:0,luck:0,reach:0,sprite:0,land:0,slam:0,crit:0,gild:0,zap:0,midas:0,rally:0});
+const fresh = () => ({iu:[fu(),fu(),fu()],autoRb:0,gfirst:1,target:[[],[],[],[]],woke:[0,0,0,0],lvPaid:0,auto:0,prestiges:0,ascBase:0,crowns:0,crown:{royal:0,titan:0,legion:0,wisdom:0,hunter:0},mast:{},xp:0,sk:[0,0,0,0],relic:[0,0,0,0],hunt:[0,0,0,0],shells:0,sea:{open:0,trident:0,fortune:0,shoal:0},coins:0,up:fu(),births:0,dust:0,pearls:0,isle:0,embers:0,ember:{open:0,fury:0,forge:0,crew:0},shards:0,moon:{bless:0,might:0,memory:0},frost:{open:0,pick:0,tide:0,gale:0,beacon:0},seen:0,perks:{might:0,wealth:0,head:0,keeper:0},goal:{k:0,t:0,have:0},ach:[],stats:{broken:0,gold:0,chests:0,crabs:0,stars:0,asc:0,meadow:0,frost:0,ember:0,pearls:0,embers:0,eggs:0,earned:0,spent:0,rebirths:0,tide:0,shells:0},pets:{},team:[]});
 
 
 let S = fresh();
@@ -421,6 +431,7 @@ const mergeSave = (d) => {
     const merged = {
         ...fresh(),
         ...d,
+        iu: [0,1,2].map(i=>({...fu(),...(d.iu?.[i]||{})})),
         up: {...fresh().up, ...(d.up || {})},
         stats: {...fresh().stats, ...(d.stats || {})},
         perks: {...fresh().perks, ...(d.perks || {})},
@@ -531,6 +542,9 @@ if (loadedFromBackup) {
 }
 
 
+// upgrades for the island you're standing on (S.up is the meadow's)
+const up=()=>S.isle?S.iu[S.isle-1]:S.up,on=(i,v)=>S.isle==i?v:0;
+const carry=k=>({iu:k.iu,autoRb:k.autoRb,gfirst:k.gfirst,target:k.target,woke:k.woke});
 const gain=v=>{S.coins+=v;S.stats.earned+=v},spend=v=>{S.coins-=v;S.stats.spent+=v};
 
 const scene=new THREE.Scene();scene.background=new THREE.Color();scene.fog=new THREE.Fog(0,35,85);
@@ -615,9 +629,9 @@ function cloudFrame(dt){
  clouds.forEach(c=>{const u=c.userData;u.a+=dt*.012;c.position.x=Math.cos(u.a)*(base+u.off);c.position.z=Math.sin(u.a)*(base+u.off)})}
 
 const radius=()=>S.isle?21:9+S.up.land*6;
-const ice=[{name:'frost pines',val:1,hp:60,col:'#d4f1f7'},{name:'ice boulders',val:4,hp:250,col:'#7fb8ee'},{name:'aurora crystals',val:15,hp:900,col:'#5dffc4'}];
-const lava=[{name:'cinder stumps',val:1,hp:2000,col:'#ff8a3d'},{name:'magma rocks',val:4,hp:7000,col:'#ff4d3a'},{name:'sun crystals',val:15,hp:25000,col:'#ffd23f'}];
-const reefs=[{name:'coral trees',val:1,hp:12000,col:'#ff8fb1'},{name:'giant clams',val:4,hp:45000,col:'#e9d9ff'},{name:'abyss gems',val:15,hp:160000,col:'#19c8c0'}];
+const ice=[{name:'frost pines',val:1,hp:30,col:'#d4f1f7'},{name:'ice boulders',val:4,hp:120,col:'#7fb8ee'},{name:'aurora crystals',val:15,hp:500,col:'#5dffc4'}];
+const lava=[{name:'cinder stumps',val:1,hp:60,col:'#ff8a3d'},{name:'magma rocks',val:4,hp:260,col:'#ff4d3a'},{name:'sun crystals',val:15,hp:1000,col:'#ffd23f'}];
+const reefs=[{name:'coral trees',val:1,hp:100,col:'#ff8fb1'},{name:'giant clams',val:4,hp:420,col:'#e9d9ff'},{name:'abyss gems',val:15,hp:1600,col:'#19c8c0'}];
 const kinds=()=>[tiers,ice,lava,reefs][S.isle],th=(...a)=>a[S.isle]??a[0],money=()=>th('coins','pearls','embers','shells');
 const tiers=[
  {name:'trees',val:1,hp:4,col:'#3f9c5a'},
@@ -692,10 +706,22 @@ function makeNode(t,gold){
   g.userData.sparks=[...Array(6)].map((_,i)=>{const sp=new THREE.Sprite(k.spark),a=i*1.047,d=rand(.75,1.15);sp.position.set(Math.cos(a)*d,rand(.5,2.7),Math.sin(a)*d);g.add(sp);return sp})}
  return g}
 const STAND={x:3.4,z:1.4};
+// solid scenery as [x,z,radius]
+const blocks=()=>{const b=[[STAND.x,STAND.z,1.5],[[-1.9,-1.9,1.65],[-1.8,-1.8,1.35],[-2.2,-2.2,2.2],[-2,-2,.7]][S.isle]];if(S.frost.beacon)b.push([1.9,-1.9,1.3]);return b};
+const gap=(x,z,rad,list)=>Math.min(99,...list.map(([a,b,r])=>Math.hypot(x-a,z-b)-r-rad));
+// never inside scenery; as little overlap with breakables and the chest as possible
+function freeSpot(lo,hi,rad,self){
+ const others=nodes.filter(n=>n!==self&&!n.dead&&n.g).map(n=>[n.g.position.x,n.g.position.z,n.boss?2.3:1.05]);
+ if(chest.visible&&self!==chest)others.push([chest.position.x,chest.position.z,1]);
+ const fixed=blocks();let best=[0,hi],score=-1e9;
+ for(let i=0;i<150;i++){const a=rand(0,6.283),r=rand(lo,hi),x=Math.cos(a)*r,z=Math.sin(a)*r;if(gap(x,z,rad,fixed)<0)continue;
+  const g=gap(x,z,rad,others);if(g>score){score=g;best=[x,z]}if(g>=0)break}
+ return best}
+const placeChest=()=>{const[x,z]=freeSpot(3,radius()-2,1,chest);chest.position.set(x,0,z)};
 function spawn(n){
- const lo=n.t?9+(n.t-1)*6:2.5,hi=9+n.t*6-1.2;let a,r;do{a=rand(0,6.283);r=rand(lo,hi)}while(Math.hypot(Math.cos(a)*r-STAND.x,Math.sin(a)*r-STAND.z)<2.2);
+ const lo=n.t?9+(n.t-1)*6:2.5,hi=9+n.t*6-1.2,[x,z]=freeSpot(lo,hi,n.boss?2.3:1.05,n);
  if(n.g)scene.remove(n.g);
- n.gold=Math.random()<.04+S.up.gild*.01+S.sk[2]*.01;n.g=makeNode(n.t,n.gold);n.g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);n.g.rotation.y=rand(0,6);n.g.scale.setScalar(.05);
+ n.gold=Math.random()<.04+up().gild*.01+S.sk[2]*.01;n.g=makeNode(n.t,n.gold);n.g.position.set(x,0,z);n.g.rotation.y=rand(0,6);n.g.scale.setScalar(.05);
  n.hp=kinds()[n.t].hp*(S.isle?1:1+S.births*.5);n.max=n.hp;n.dead=n.shake=0;scene.add(n.g)}
 // ---- terrain: scenery only, nothing here can be harvested ----
 const wob=a=>1+.14*Math.sin(3*a+1)+.08*Math.sin(7*a+4);
@@ -936,15 +962,17 @@ function decorate(r){
  // your own ship waits beside the dock
  const m=boatModel.moored||(boatModel.moored=boatModel('#fff6df'));scene.add(m);m.userData.wake.forEach(w=>w.visible=false);
  m.userData.flag.rotation.y=-Math.PI/2;m.scale.setScalar(.75);m.position.set(2.7,-1.25,r+3.4)}
-function build(){
+function build(keep){
  while(island.children.length){const c=island.children[0];c.geometry.dispose();if(c.isInstancedMesh&&c.dispose)c.dispose();island.remove(c)}
  anim=[];
  const r=radius();
  W.uRad.value=r;W.deep.value.set(th('#12679c','#27507f','#571a2b'));W.shallow.value.set(th('#4fdcc6','#96dcea','#f2662c'));W.foamCol.value.set(th('#f6ffff','#ffffff','#ffd27a'));W.glint.value.set(th('#fff6d0','#e8f8ff','#ffb04a'));day.set(th('#b6e8f2','#cfdcf5','#e8a487'));flakes.material.color.set(th('#fff3a0','#ffffff','#ff9a3d'));
  terrain(r);decorate(r);
  beacon.visible=!!S.frost.beacon;
- nodes.forEach(n=>scene.remove(n.g));nodes=[];
- for(let t=0;t<=(S.isle?2:Math.min(S.up.land,6));t++)for(let i=0;i<10+t*2;i++){const n={t};spawn(n);nodes.push(n)}}
+ const boss=keep&&nodes.find(n=>n.boss);nodes.forEach(n=>n!==boss&&scene.remove(n.g));nodes=boss?[boss]:[];
+ if(chest.visible&&(Math.hypot(chest.position.x,chest.position.z)>r-1||gap(chest.position.x,chest.position.z,1,blocks())<0))placeChest();
+ for(let t=0;t<=(S.isle?2:Math.min(S.up.land,6));t++)for(let i=0;i<10+t*2;i++){const n={t};spawn(n);nodes.push(n)}
+ if(!boss&&S.hunt[S.isle]>=huntNeed())guardian();syncSprites()}
 
 const hero=new THREE.Group();scene.add(hero);
 const body=new THREE.Group();hero.add(body);
@@ -997,8 +1025,8 @@ function makeSprite(){
  const halo=new THREE.Sprite(spriteKit.halo);halo.scale.setScalar(1.1);m.add(halo);
  return{m,wings}}
 function syncSprites(){
- while(sprites.length<S.up.sprite)sprites.push(makeSprite());
- while(sprites.length>S.up.sprite)scene.remove(sprites.pop().m)}
+ while(sprites.length<up().sprite)sprites.push(makeSprite());
+ while(sprites.length>up().sprite)scene.remove(sprites.pop().m)}
 
 const bits=[],bitGeo=box(.18,.18,.18);
 function burst(p,c,count){for(let i=0;i<count&&bits.length<150;i++){const m=mesh(bitGeo,c,p.x,1,p.z);bits.push({m,vx:rand(-3,3),vy:rand(3,7),vz:rand(-3,3),t:.8})}}
@@ -1044,8 +1072,10 @@ const value=k=>{const set=['mset','fset','eset'].indexOf(k);if(set>=0)return EGG
  return k=='births'?S.births:k=='pets'?Object.keys(S.pets).length:k=='frostOpen'?S.frost.open:k=='emberOpen'?S.ember.open:k=='beacon'?S.frost.beacon:S.stats[k]||0};
 const perk=t=>S.ach.reduce((a,i)=>a+(trophies[i]&&trophies[i][3]==t?trophies[i][4]:0),0);
 const rewardText=(type,n)=>type=='cash'?'+'+fmt(n)+' coins':['dust','pearls','embers'].includes(type)?'+'+n+' '+(type=='dust'?'stardust':type):'+'+Math.round(n*100)+'% '+WHAT[type]+', forever';
-const mult=()=>(1+petBoost('coins'))*(1+S.up.luck*.25)*1.5**S.births*(1+S.perks.wealth*.2)*(1+perk('coins'))*(1+S.frost.tide*.5)*3**S.moon.bless*(frenzy>0?3:1);
-const power=()=>(1+perk('power'))*(1+petBoost('power'))*(1+S.up.axe)*(1+Math.floor(S.up.axe/10))*(1+S.perks.might*.5)*(1+S.frost.pick)*2**S.ember.fury*2**S.moon.might*(1+.15*S.sk[0])*(1+.1*S.relic[1])*2**S.sea.trident*3**S.crown.titan;
+const mult=()=>(1+petBoost('coins'))*(1+S.up.luck*.25)*1.5**S.births*(1+S.perks.wealth*.2)*(1+perk('coins'))*3**S.moon.bless*(frenzy>0?3:1);
+const power=()=>(1+perk('power'))*(1+petBoost('power'))*(1+up().axe)*(1+Math.floor(up().axe/10))*(1+S.perks.might*.5)*(1+on(1,S.frost.pick))*2**on(2,S.ember.fury)*2**S.moon.might*(1+.15*S.sk[0])*(1+.1*S.relic[1])*2**on(3,S.sea.trident)*3**S.crown.titan;
+const isleMult=()=>(1+up().luck*.25)*(1+on(1,S.frost.tide*.5))*(1+on(2,S.ember.forge*.25))*(1+on(3,S.sea.fortune*.5))*(frenzy>0?3:1);
+const heroSpeed=()=>(5.5+up().boots*.6+on(1,S.frost.gale*.8))*(1+petBoost('speed'))*(1+perk('speed'))*(frenzy>0?1.4:1);
 const need=()=>10+Math.min(S.goal.k,30)*3;
 const reward=()=>tiers[S.goal.t].val*need()*mult();
 let AC,muted=false;
@@ -1224,15 +1254,16 @@ function crabFrame(){
  const px=Math.max(50,Math.min(right-50,x)),py=Math.max(90,Math.min(innerHeight-90,y));
  ptr.style.left=px+'px';ptr.style.top=py+'px';
  ptr.style.setProperty('--a',Math.atan2(y-innerHeight/2,x-innerWidth/2)+'rad')}
-let crabT=15,crabLife=0,crabA=0,starT=180,shower=0,dropT=0;
+let crabJink=0,crabSide=0,crabT=15,crabLife=0,crabA=0,starT=180,shower=0,dropT=0;
 const stars=[],onIsland=()=>{const a=rand(0,6.283),r=Math.sqrt(Math.random())*(radius()-2);return[Math.cos(a)*r,Math.sin(a)*r]};
 function clearEvents(){crab.visible=false;crabT=15;shower=0;stars.splice(0).forEach(s=>scene.remove(s.m,s.ring))}
 function events(dt,p){
  const c=crab.position;
  if(!crab.visible){if((crabT-=dt)<=0){const[x,z]=onIsland();c.set(x,0,z);crab.visible=true;crabLife=25;announce('crab','Golden crab!','Catch it before it scuttles off')}}
- else{const dx=c.x-p.x,dz=c.z-p.z,q=Math.hypot(dx,dz),scared=q<4;
-  if(scared)crabA=Math.atan2(dz,dx);else if(Math.random()<dt)crabA=rand(0,6.283);
-  const v=scared?4.6:1.5;c.x+=Math.cos(crabA)*v*dt;c.z+=Math.sin(crabA)*v*dt;
+ else{const dx=c.x-p.x,dz=c.z-p.z,q=Math.hypot(dx,dz),sp=heroSpeed(),extra=Math.max(0,sp-5.5),scared=q<4+Math.min(3,extra*.4);
+  if(scared&&(crabJink-=dt)<=0){crabJink=Math.max(.35,1.4-extra*.15);crabSide=(Math.random()<.5?-1:1)*Math.min(1.3,.3+extra*.12)}
+  if(scared)crabA=Math.atan2(dz,dx)+crabSide;else if(Math.random()<dt)crabA=rand(0,6.283);
+  const v=scared?sp*Math.min(.96,.84+extra*.015):1.5;c.x+=Math.cos(crabA)*v*dt;c.z+=Math.sin(crabA)*v*dt;
   const d=Math.hypot(c.x,c.z),lim=radius()-.7;if(d>lim){c.x*=lim/d;c.z*=lim/d;crabA+=1.7}
   c.y=Math.abs(Math.sin(performance.now()/80))*.1;crab.rotation.y=Math.atan2(-dx,-dz);
   const t=performance.now()/(scared?45:100);crabLegs.forEach((g,i)=>g.rotation.z=Math.sin(t+i*2)*.3);claws.forEach((g,i)=>g.rotation.x=-.2-Math.abs(Math.sin(t*.4+i))*(scared?.7:.3));
@@ -1258,7 +1289,7 @@ function hit(n,d,byHero){
  n.hp-=d;n.shake=.2;if(byHero)sfx.hit(n.t);burst(n.g.position,n.gold?'#ffe14a':kinds()[n.t].col,byHero?3:0);
  if(n.hp>0)return;
  if(byHero){combo++;comboT=3.5;const k=Math.min(combo,14),f=hz(72+[0,2,4,7,9][k%5]+12*Math.floor(k/5));tone(f,f,.14,'sine',.06)}
- const v=kinds()[n.t].val*(S.isle?(frenzy>0?3:1):mult())*(byHero?comboMult():1)*(n.gold?10:1)*worth(n);if(S.isle)S[money()]+=v;else gain(v);
+ const v=kinds()[n.t].val*(S.isle?isleMult():mult())*(byHero?comboMult():1)*(n.gold?10:1)*worth(n);if(S.isle)S[money()]+=v;else gain(v);
  pop(n.g.position,'+'+fmt(v)+(S.isle?' '+money():''),n.gold?'#ffb627':'#fff',n.gold?1.6:1);burst(n.g.position,n.gold?'#ffe14a':kinds()[n.t].col,10);
  n.dead=5;n.g.visible=false;if(byHero)sfx.crumble();deep(n);S.stats.broken++;S.stats[['meadow','frost','ember','tide'][S.isle]]++;if(S.isle)S.stats[money()]+=v;if(n.gold){S.stats.gold++;sfx.fanfare()}award();
  const g=S.goal;if(!S.isle&&n.t==g.t&&++g.have>=need()){const r=reward();gain(r);announce('goal','Goal complete!','+'+fmt(r)+' coins bonus');burst(hero.position,'#7be06a',12);burst(hero.position,'#ffd26b',12);g.k++;g.have=0;g.t=g.k%(Math.min(S.up.land,6)+1);sfx.fanfare()}
@@ -1278,9 +1309,13 @@ const ups=[
  ['crit','Keen eye','More critical hits',200,1.8,8],
  ['gild','Gilding','More golden finds',400,2,8],
  ['sprite','Helper sprite','Harvests for you',150,2.4,12],
- ['land','Grow the island','Unlock a richer ring',250,14,6]];
-const cost=u=>Math.floor(u[3]*u[4]**S.up[u[0]]);
-const birthCost=()=>100000*6**S.births,dustGain=()=>Math.floor(5*Math.sqrt(S.coins/birthCost())*(1+S.ember.forge*.25));
+ ['land','Grow the island','Unlock a richer ring',250,14,6],
+ ['zap','Storm call (1)','Lightning strikes far targets. Levels recharge it faster',5000,3,5],
+ ['rally','Sprite rally (3)','Sprites hit 3x harder. Levels recharge it faster',20000,3,5],
+ ['midas','Midas touch (2)','Turns nearby things golden. Levels recharge it faster',50000,3,5]];
+const IB={axe:8,boots:15,luck:20,reach:25,slam:30,crit:40,gild:60,sprite:50,zap:60,rally:100,midas:150};
+const upBase=u=>S.isle?IB[u[0]]*(1+(S.isle-1)/2):u[3];
+const birthCost=()=>100000*6**S.births,dustGain=()=>Math.floor(5*Math.sqrt(S.coins/birthCost()));
 function button(fn,where,tone){const b=document.createElement('button'),t=document.createElement('b'),l=document.createElement('em'),d=document.createElement('span'),c=document.createElement('strong');b.className=tone?'card '+tone:'card';b.append(t,c,d,l);$(where).append(b);b.onclick=()=>{fn();b.blur()};return{b,t,l,d,c}}
 // fill in one card; the bar along the bottom shows how close you are to affording it
 function paint(o,name,level,desc,price,have,cost,max){o.t.textContent=name;o.l.textContent=level;o.d.textContent=desc;o.c.textContent=max?'Maxed':price;o.b.disabled=max||have<cost;o.b.classList.toggle('max',!!max);o.b.style.setProperty('--p',max?0:Math.min(1,have/cost))}
@@ -1302,23 +1337,31 @@ function paintBulk(o,name,desc,unit,have){
  const q=o.get(),max=q.lv>=q.max;
  paint(o,name,'Lv '+q.lv+(q.n>1?' → '+(q.lv+q.n):''),desc,fmt(q.total)+' '+unit,have,q.total,max);
  o.row.hidden=max;o.picks.forEach(([v,b])=>{const on=(qty[o.key]||1)==v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
-const btns=ups.map(u=>bulk(u[0],()=>quote(u[0],u[3],u[4],S.up[u[0]],u[5],S.coins),(n,total)=>{
+const btns=ups.map(u=>bulk(u[0],()=>quote(u[0],upBase(u),u[4],up()[u[0]],u[5],S[money()]),(n,total)=>{
  buyUp(u,n,total)},u[0]=='land'?'major':'t-coins',u[0]=='land'?'grow':''));
 function buyUp(u,n,total){
- spend(total);S.up[u[0]]+=n;sfx.buy();
- if(u[0]=='land'){build();say('A new ring of '+tiers[S.up.land].name+' has appeared!')}
+ if(S.isle)S[money()]-=total;else spend(total);up()[u[0]]+=n;if(S.auto!=1)sfx.buy();
+ if(u[0]=='land'){build(true);say('A new ring of '+tiers[S.up.land].name+' has appeared!')}
  syncSprites()}
 // auto-buy takes the cheapest coin upgrade you can afford: 0 locked, 1 on, 2 off
-const autoBtn=button(()=>{if(!S.auto){if(S.coins<1e6)return;spend(1e6);S.auto=1;sfx.fanfare()}else S.auto=3-S.auto;ui();save()},'t-coins','auto');
+const autoBtn=button(()=>{if(!S.auto){if(S.coins<1e8)return;spend(1e8);S.auto=1;sfx.fanfare()}else S.auto=3-S.auto;ui();save()},'t-coins','auto');
 $('t-coins').prepend(autoBtn.b);
-function paintAuto(){const a=S.auto;paint(autoBtn,'Auto-buy','',a?'Press to turn '+(a==1?'off':'on'):'Buys coin upgrades for you',a?(a==1?'On':'Off'):'1M coins',a?1:S.coins,a?1:1e6)}
-setInterval(()=>{if(S.auto!=1||cine)return;let bought=0;
+function paintAuto(){const a=S.auto;paint(autoBtn,'Auto-buy','',a?'Press to turn '+(a==1?'off':'on'):'Buys upgrades on your island',a?(a==1?'On':'Off'):'100M coins',a?1:S.coins,a?1:1e8)}
+const arbBtn=button(()=>{if(!S.autoRb){if(S.coins<1e12||!S.stats.asc)return;spend(1e12);S.autoRb=1}else S.autoRb=3-S.autoRb;ui();save()},'t-coins','auto');
+$('t-coins').prepend(arbBtn.b);
+function paintArb(){const a=S.autoRb;arbBtn.b.hidden=!S.stats.asc;paint(arbBtn,'Auto-rebirth','',a?'Press to turn '+(a==1?'off':'on'):'Rebirths for you, no cutscene',a?(a==1?'On':'Off'):'1T coins',a?1:S.coins,a?1:1e12)}
+setInterval(()=>{if(cine||!$('hatch').hidden)return;
+ if(S.autoRb==1&&S.coins>=birthCost())return doRebirth(true);
+ if(S.auto!=1)return;let bought=0;
  for(;bought<20;bought++){let best,cost=1/0;
-  for(const u of ups){const lv=S.up[u[0]],p=Math.floor(u[3]*u[4]**lv);if(lv<(u[5]||1/0)&&p<cost){best=u;cost=p}}
-  if(!best||cost>S.coins)break;buyUp(best,1,cost)}
+  for(const u of ups){if(u[0]=='land'&&S.isle)continue;const lv=up()[u[0]],p=Math.floor(upBase(u)*u[4]**lv);if(lv<(u[5]||1/0)&&p<cost){best=u;cost=p}}
+  if(!best||cost>S[money()])break;
+  // with auto-rebirth on, skip pricey upgrades so coins can pile up
+  if(S.autoRb==1&&!S.isle&&cost>birthCost()*.1)break;buyUp(best,1,cost)}
  if(bought){ui();save()}},500);
-const rb=button(()=>{if(cine||S.coins<birthCost())return;cutscene(false,'Rebirth '+(S.births+1),'+'+fmt(dustGain())+' stardust, coins ×1.5',()=>{S.stats.rebirths++;S={...fresh(),prestiges:S.prestiges,ascBase:S.ascBase,auto:S.auto,lvPaid:S.lvPaid,crowns:S.crowns,crown:S.crown,shells:S.shells,sea:S.sea,mast:S.mast,xp:S.xp,sk:S.sk,relic:S.relic,hunt:S.hunt,births:S.births+1,ach:S.ach,stats:S.stats,perks:S.perks,dust:S.dust+dustGain(),pearls:S.pearls,frost:S.frost,embers:S.embers,ember:S.ember,shards:S.shards,moon:S.moon,pets:S.pets,team:S.team};S.up.land=S.moon.memory;S.up.sprite=S.perks.head;combo=0;frenzy=0;chest.visible=false;chestT=20;clearEvents();award();
- build();syncSprites();hero.position.set(0,0,0);ui();save();say('Reborn. You have '+S.dust+' stardust to spend on permanent perks.')})},'major','rebirth');
+function doRebirth(q){S.stats.rebirths++;const at=S.isle;S={...fresh(),...carry(S),isle:q?at:0,prestiges:S.prestiges,ascBase:S.ascBase,auto:S.auto,lvPaid:S.lvPaid,crowns:S.crowns,crown:S.crown,shells:S.shells,sea:S.sea,mast:S.mast,xp:S.xp,sk:S.sk,relic:S.relic,hunt:S.hunt,births:S.births+1,ach:S.ach,stats:S.stats,perks:S.perks,dust:S.dust+dustGain(),pearls:S.pearls,frost:S.frost,embers:S.embers,ember:S.ember,shards:S.shards,moon:S.moon,pets:S.pets,team:S.team};S.up.land=S.moon.memory;S.up.sprite=S.perks.head;combo=0;if(!q){frenzy=0;chest.visible=false;chestT=20;clearEvents();hero.position.set(0,0,0)}award();
+ build();ui();save();say((q?'Auto-rebirth '+S.births+'. ':'Reborn. ')+'You have '+S.dust+' stardust to spend on permanent perks.')}
+const rb=button(()=>{if(cine||S.coins<birthCost())return;cutscene(false,'Rebirth '+(S.births+1),'+'+fmt(dustGain())+' stardust, coins ×1.5',()=>doRebirth(false))},'major','rebirth');
 const perks=[
  ['might','Star strength','+50% power',3],
  ['wealth','Star fortune','+20% coins',3],
@@ -1336,17 +1379,17 @@ function travel(i){
  sail(i);ui();save()}
 const tbtns=ISLES.map(([name,tone],i)=>{const b=document.createElement('button'),t=document.createElement('b'),d=document.createElement('span');t.textContent=name;b.style.setProperty('--tone',tone);b.append(t,d);$('travel').append(b);b.onclick=()=>{travel(i);b.blur()};return{b,d}});
 const shrine=[
- ['pick','Ice pick','+100% power',20,3],
- ['tide','Pearl charm','+50% coins',30,3],
- ['gale','North wind','Walk faster',25,2.5,5],
+ ['pick','Ice pick','+100% power on Frost',20,3],
+ ['tide','Pearl charm','+50% pearls',30,3],
+ ['gale','North wind','Walk faster on Frost',25,2.5,5],
  ['beacon','Great beacon','Light up both islands',5000,1,1]];
 const pearlCost=k=>Math.floor(k[3]*k[4]**S.frost[k[0]]);
 const fbtns=shrine.map(k=>bulk(k[0],()=>quote(k[0],k[3],k[4],S.frost[k[0]],k[5],S.pearls),(n,total)=>{
  S.pearls-=total;S.frost[k[0]]+=n;sfx.fanfare();if(k[0]=='beacon'){build();say('The Great Beacon is lit. You are the true Islekeeper!')}},'t-pearls'));
 const forge=[
- ['fury','Molten edge','Double power',25,3],
- ['forge','Star forge','+25% stardust',40,3],
- ['crew','Ember sprites','+50% sprite damage',30,2.5]];
+ ['fury','Molten edge','Double power on Ember',25,3],
+ ['forge','Star forge','+25% embers',40,3],
+ ['crew','Ember sprites','+50% sprite damage on Ember',30,2.5]];
 const moons=[
  ['bless','Moon blessing','Triple coins',1,2],
  ['might','Moon strength','Double power',1,2],
@@ -1354,18 +1397,18 @@ const moons=[
 function shopRows(list,lv,bank,where){return list.map(k=>bulk(lv+k[0],()=>quote(lv+k[0],k[3],k[4],S[lv][k[0]],k[5],S[bank]),(n,total)=>{
  S[bank]-=total;S[lv][k[0]]+=n;if(k[0]=='memory'){S.up.land=Math.max(S.up.land,S.moon.memory);build()}sfx.fanfare()},where))}
 const ebtns=shopRows(forge,'ember','embers','t-embers');
-const altar=[['trident','Trident','Double power',30,3],['fortune','Sunken treasure','+50% from all resources',60,3],['shoal','Helper shoal','+50% sprite damage',40,2.5]];
+const altar=[['trident','Trident','Double power on Tide',30,3],['fortune','Sunken treasure','+50% shells',60,3],['shoal','Helper shoal','+50% sprite damage on Tide',40,2.5]];
 const sbtns=shopRows(altar,'sea','shells','t-shells');
 let asc=0;
 const ab=button(()=>{if(S.births<5)return;if(!asc){asc=1;ui();setTimeout(()=>{asc=0;ui()},4000);return}asc=0;if(cine)return;cutscene(true,'Ascension','+'+(S.births-4)+' moon shards',()=>{const k=S;k.stats.asc++;
- S={...fresh(),prestiges:k.prestiges,ascBase:k.ascBase,auto:k.auto,lvPaid:k.lvPaid,crowns:k.crowns,crown:k.crown,shells:k.shells,sea:k.sea,mast:k.mast,xp:k.xp,sk:k.sk,relic:k.relic,hunt:k.hunt,ach:k.ach,stats:k.stats,pearls:k.pearls,frost:k.frost,embers:k.embers,ember:k.ember,moon:k.moon,pets:k.pets,team:k.team,shards:k.shards+k.births-4};S.up.land=S.moon.memory;
+ S={...fresh(),...carry(k),prestiges:k.prestiges,ascBase:k.ascBase,auto:k.auto,lvPaid:k.lvPaid,crowns:k.crowns,crown:k.crown,shells:k.shells,sea:k.sea,mast:k.mast,xp:k.xp,sk:k.sk,relic:k.relic,hunt:k.hunt,ach:k.ach,stats:k.stats,pearls:k.pearls,frost:k.frost,embers:k.embers,ember:k.ember,moon:k.moon,pets:k.pets,team:k.team,shards:k.shards+k.births-4};S.up.land=S.moon.memory;
  combo=frenzy=0;chest.visible=false;clearEvents();build();syncSprites();hero.position.set(0,0,0);sfx.fanfare();award();say('Ascended! Spend your moon shards.');ui();save()})},'major','ascend');
 const mbtns=shopRows(moons,'moon','shards','t-moon');
 // prestige: the third reset, above rebirth and ascension
 const pNeed=()=>2+S.prestiges,pDone=()=>S.stats.asc-S.ascBase,pGain=()=>pDone()+Math.floor(S.shards/10);
 let psure=0;
 const pb=button(()=>{if(cine||pDone()<pNeed())return;if(!psure){psure=1;ui();setTimeout(()=>{psure=0;ui()},4000);return}psure=0;cutscene(true,'Prestige '+(S.prestiges+1),'+'+pGain()+' crowns',()=>{const k=S;
- S={...fresh(),ach:k.ach,stats:k.stats,pearls:k.pearls,frost:k.frost,embers:k.embers,ember:k.ember,shells:k.shells,sea:k.sea,mast:k.mast,xp:k.xp,sk:k.sk,relic:k.relic,hunt:k.hunt,pets:k.pets,team:k.team,crown:k.crown,crowns:k.crowns+pGain(),prestiges:k.prestiges+1,ascBase:k.stats.asc,auto:k.auto,lvPaid:k.lvPaid};
+ S={...fresh(),...carry(k),ach:k.ach,stats:k.stats,pearls:k.pearls,frost:k.frost,embers:k.embers,ember:k.ember,shells:k.shells,sea:k.sea,mast:k.mast,xp:k.xp,sk:k.sk,relic:k.relic,hunt:k.hunt,pets:k.pets,team:k.team,crown:k.crown,crowns:k.crowns+pGain(),prestiges:k.prestiges+1,ascBase:k.stats.asc,auto:k.auto,lvPaid:k.lvPaid};
  combo=frenzy=0;chest.visible=false;clearEvents();build();syncSprites();hero.position.set(0,0,0);sfx.fanfare();award();say('Prestige! Spend your crowns in the Crowns tab.');ui();save()})},'major','prestige');
 const crownList=[['royal','Royal treasury','x5 from all resources',1,2],['titan','Titan grip','Triple power',1,2],['legion','Royal legion','Double sprite damage',1,2],['wisdom','Ancient wisdom','Double keeper XP',2,2],['hunter','Guardian call','Guardians need 25 fewer breaks',2,2,4]];
 const cbtns=shopRows(crownList,'crown','crowns','t-crown');
@@ -1382,22 +1425,22 @@ function mlv(k){return Math.min(10,Math.floor(Math.log2((S.mast[k]||0)/25+1)))}
 function totalMastery(){return Object.keys(S.mast).reduce((a,k)=>a+mlv(k),0)}
 function keeperLv(){return Math.floor(Math.sqrt(S.xp/20))}
 function freePoints(){return keeperLv()-S.sk.reduce((a,b)=>a+b,0)}
-function slamCd(){return Math.max(1,8-S.up.slam-.3*S.sk[3])}
-function worth(n){return(1+.15*mlv(S.isle+'-'+n.t))*(1+.1*S.sk[1])*(1+.1*S.relic[0])*(1+.02*totalMastery())*1.5**S.sea.fortune*5**S.crown.royal*(n.boss?60:1)}
+function slamCd(){return Math.max(1,8-up().slam-.3*S.sk[3])}
+function worth(n){return(1+.15*mlv(S.isle+'-'+n.t))*(1+.1*S.sk[1])*(1+.1*S.relic[0])*(1+.02*totalMastery())*5**S.crown.royal*(n.boss?60:1)}
 function deep(n){
  const i=S.isle,k=i+'-'+n.t,was=mlv(k),lv=keeperLv();
  S.mast[k]=(S.mast[k]||0)+1;S.xp+=(n.t+1)*(n.gold?10:1)*(n.boss?50:1)*(1+.2*S.relic[2])*2**S.crown.wisdom;
  if(mlv(k)>was)announce('goal','Mastery '+mlv(k),kinds()[n.t].name+' are now worth more');
  levelRewards();
  if(keeperLv()>lv)announce('goal','Keeper level '+keeperLv(),'Spend your talent point in the Keeper tab');
- if(n.boss){nodes=nodes.filter(x=>x!==n);scene.remove(n.g);S.relic[i]++;S.hunt[i]=0;sfx.fanfare();announce('loot','Guardian defeated!','Relic '+S.relic[i]+': '+RELICS[i]);return}
+ if(n.boss){nodes=nodes.filter(x=>x!==n);scene.remove(n.g);S.relic[i]++;S.hunt[i]=0;S.woke[i]=0;sfx.fanfare();announce('loot','Guardian defeated!','Relic '+S.relic[i]+': '+RELICS[i]);return}
  if(++S.hunt[i]>=huntNeed()&&!nodes.some(x=>x.boss))guardian()}
 // a giant golden resource of the richest kind unlocked here; it stays until beaten
 function guardian(){
  const n={t:Math.max(...nodes.map(x=>x.t)),boss:true};spawn(n);
  const at=n.g.position;scene.remove(n.g);n.g=makeNode(n.t,true);n.g.position.copy(at);n.g.children[0].scale.multiplyScalar(2.3);scene.add(n.g);
  n.gold=false;n.hp=Math.max(kinds()[n.t].hp*30,power()*40)*(1+.25*S.relic[S.isle]);n.max=n.hp;nodes.push(n);
- sfx.slam();announce('crab','A Guardian rises!','Break the giant golden '+kinds()[n.t].name.replace(/s$/,''))}
+ if(!S.woke[S.isle]){S.woke[S.isle]=1;sfx.slam();announce('crab','A Guardian rises!','Break the giant golden '+kinds()[n.t].name.replace(/s$/,''))}}
 // the Keeper tab
 const talentBtns=TALENTS.map((t,j)=>button(()=>{if(freePoints()>0&&S.sk[j]<10){S.sk[j]++;sfx.buy();ui();save()}},'t-keeper'));
 const journal=document.createElement('div');journal.style.cssText='white-space:pre-line;padding:8px 4px';$('t-keeper').append(journal);
@@ -1419,31 +1462,64 @@ function hpBars(){
   back.visible=fill.visible=!cine}
  requestAnimationFrame(hpBars)}
 requestAnimationFrame(hpBars);
+// ---- sprite targeting ----
+const topTier=()=>S.isle?2:Math.min(S.up.land,6),wanted=()=>S.target[S.isle].filter(t=>t<=topTier());
+const tButton=fn=>{const b=document.createElement('button');$('t-sprites').append(b);b.onclick=()=>{fn();ui();save();b.blur()};return b};
+const gBtn=tButton(()=>S.gfirst=S.gfirst?0:1),allBtn=tButton(()=>S.target[S.isle]=[]);
+const typeBtns=tiers.map((x,t)=>tButton(()=>{const l=S.target[S.isle];S.target[S.isle]=l.includes(t)?l.filter(v=>v!=t):[...l,t]}));
+function paintTargets(){const w=wanted();gBtn.textContent='Guardians first: '+(S.gfirst?'On':'Off');allBtn.textContent='Everything';allBtn.className=w.length?'':'on';
+ typeBtns.forEach((b,t)=>{b.hidden=t>topTier();if(!b.hidden){b.textContent='Only '+kinds()[t].name;b.className=w.includes(t)?'on':''}})}
+// ---- abilities: key, icon, base cooldown, seconds saved per level ----
+const ABIL=[['zap','⚡',12,1],['midas','✨',30,3],['rally','📣',25,2]],acd={zap:0,midas:0,rally:0};let rallyT=0;
+const abox=document.createElement('div');abox.id='abil';document.body.append(abox);
+const abBtns=ABIL.map((a,i)=>{const b=document.createElement('button');abox.append(b);b.onclick=()=>{cast(i);b.blur()};return b});
+function cast(i){const[k,,base,per]=ABIL[i],lv=up()[k],p=hero.position;if(cine||!lv||acd[k]>0)return;
+ const near=nodes.filter(n=>!n.dead).sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p));
+ if(k=='zap')near.slice(0,3+lv).forEach(n=>{burst(n.g.position,'#9ff3ff',12);hit(n,power()*6,true)});
+ if(k=='midas')near.filter(n=>!n.gold&&!n.boss).slice(0,2+lv).forEach(n=>{const old=n.g;n.g=makeNode(n.t,true);n.g.position.copy(old.position);scene.remove(old);scene.add(n.g);n.gold=true;burst(n.g.position,'#ffe14a',10)});
+ if(k=='rally')rallyT=6;
+ acd[k]=base-per*(lv-1);shake=.2;tone(500,1200,.25,'triangle',.1)}
+function abilFrame(dt){rallyT=Math.max(0,rallyT-dt);ABIL.forEach(([k,icon],i)=>{acd[k]=Math.max(0,acd[k]-dt);const b=abBtns[i];b.hidden=!up()[k];b.disabled=acd[k]>0;const t=acd[k]>0?''+Math.ceil(acd[k]):icon+(i+1);if(b.textContent!=t)b.textContent=t})}
+// ---- skins ----
+const parts=[],ROLE={'#ff6b57':'t','#2bb3a3':'s','#24506e':'h','#ffd26b':'b','#ffd9b0':'x','#7a4a2a':'r'};
+hero.traverse(m=>{if(m.isMesh)parts.push([m,'#'+m.material.color.getHexString(),m.material.emissive.getHex()>0])});
+const hatParts=body.children.filter(m=>m.position.y>2),hats={hat:hatParts,wizard:[],crown:[],horns:[],none:[]};
+hats.wizard.push(mesh(cone(.55,1.1,12),'#3b2a7a',0,2.6,0,body),mesh(cyl(.72,.72,.06,16),'#3b2a7a',0,2.07,0,body),mesh(gem(.12),'#ffd26b',0,3.2,0,body,1));
+hats.crown.push(mesh(cyl(.34,.31,.2,12),'#ffc933',0,2.2,0,body,1));
+for(let i=0;i<5;i++)hats.crown.push(mesh(cone(.09,.24,5),'#ffc933',Math.cos(i*1.256)*.27,2.4,Math.sin(i*1.256)*.27,body,1));
+[-1,1].forEach(d=>{const m=mesh(cone(.11,.5,7),'#fff1d2',d*.36,2.22,0,body);m.rotation.z=-d*.7;hats.horns.push(m)});
+const SKINS=[['Keeper',{},'hat'],['Frost ranger',{t:'#7fc7f2',s:'#ffffff',h:'#2f4b6e',b:'#dff6ff'},'hat'],['Ember knight',{t:'#a8262f',s:'#ff9f1c',h:'#3d3a45'},'horns'],['Tide captain',{t:'#1f7f86',s:'#ff8fb1',h:'#17324a'},'hat'],['Wizard',{t:'#6a4bc4',s:'#ffd26b',h:'#3b2a7a',r:'#e8e8f0'},'wizard'],['Royal',{t:'#8b2fa8',s:'#fff6df',h:'#4a2370'},'crown'],['Shadow',{t:'#2b2d3a',s:'#d9403f',h:'#1a1b24',b:'#d9403f',r:'#111111'},'none'],['Robot',{t:'#9aa8b8',s:'#5dffc4',h:'#56657a',x:'#cfd9e4',r:'#56657a'},'horns']];
+let skin=0;try{skin=+localStorage.getItem('isleskin')||0}catch(e){}
+function wear(i){skin=SKINS[i]?i:0;const[,c,hat]=SKINS[skin];parts.forEach(([m,orig,glow])=>m.material=mat(c[ROLE[orig]]||orig,glow?1:undefined));
+ for(const k in hats)hats[k].forEach(m=>m.visible=false);hats[hat].forEach(m=>m.visible=true);try{localStorage.setItem('isleskin',skin)}catch(e){}}
+function skinList(){$('skinlist').textContent='';SKINS.forEach(([name,c],i)=>{const b=document.createElement('button');b.textContent=name+(i==skin?' (wearing)':'');b.style.borderLeft='16px solid '+(c.t||'#ff6b57');b.onclick=()=>{wear(i);skinList()};$('skinlist').append(b)})}
+wear(skin);
+$('skinbtn').onclick=e=>{menu('skins');skinList();e.target.blur()};$('skinShut').onclick=()=>$('skins').hidden=true;
 // shop tabs: one per currency
-const TABS=[['coins','Coins','Upgrades, reset on rebirth'],['stardust','Stardust','Perks kept through rebirths'],['pearls','Pearls','Pearl shrine'],['embers','Embers','Ember forge'],['moon','Moon','Moon perks'],['shells','Shells','Tide altar'],['keeper','Keeper','Talents and mastery'],['crown','Crowns','Prestige perks']];
+const TABS=[['coins','Upgrades',''],['stardust','Stardust','Perks kept through rebirths'],['pearls','Pearls','Pearl shrine'],['embers','Embers','Ember forge'],['moon','Moon','Moon perks'],['shells','Shells','Tide altar'],['keeper','Keeper','Talents and mastery'],['sprites','Sprites','What your sprites attack'],['crown','Crowns','Prestige perks']];
 let tab='coins';
 const tabBtns=TABS.map(([id,name])=>{const b=document.createElement('button');b.textContent=name;$('tabs').append(b);b.onclick=()=>{tab=id;$('list').scrollTop=0;ui();b.scrollIntoView({block:'nearest',inline:'nearest'});b.blur()};return b});
 $('tabs').onwheel=e=>{if(e.deltaY){$('tabs').scrollLeft+=e.deltaY;e.preventDefault()}};
 function drawTabs(){
- const shown={crown:S.prestiges,shells:S.sea.open,keeper:1,coins:1,stardust:1,pearls:S.frost.open,embers:S.ember.open,moon:S.shards||S.moon.bless||S.moon.might||S.moon.memory};
+ const shown={sprites:up().sprite,crown:S.prestiges,shells:S.sea.open,keeper:1,coins:1,stardust:1,pearls:S.frost.open,embers:S.ember.open,moon:S.shards||S.moon.bless||S.moon.might||S.moon.memory};
  const have={crown:S.crowns,shells:S.shells,keeper:freePoints(),coins:S.coins,stardust:S.dust,pearls:S.pearls,embers:S.embers,moon:S.shards},unit={coins:'coins',stardust:'stardust',pearls:'pearls',embers:'embers',moon:'shards',keeper:'talent points',shells:'shells',crown:'crowns'};
  if(!shown[tab])tab='coins';
  TABS.forEach(([id,,about],i)=>{const panel=$('t-'+id),b=tabBtns[i];panel.hidden=id!=tab;b.hidden=!shown[id];
   b.className=(id==tab?'on':'')+(id!=tab&&panel.querySelector('.card:not(:disabled):not(.auto)')?' can':'');
-  if(id==tab)$('bal').textContent=about+(id=='coins'?'':': '+fmt(have[id])+' '+unit[id])})}
+  if(id==tab)$('bal').textContent=id=='coins'?(S.isle?ISLES[S.isle][0]+' only: '+fmt(S[money()])+' '+money():'Meadow only, reset on rebirth'):id=='sprites'?about:about+': '+fmt(have[id])+' '+unit[id]})}
 function ui(){
- award();paintKeeper();
- $('births').textContent='Rebirths '+S.births;$('ascs').textContent='Ascensions '+pDone();$('prest').textContent='Prestiges '+S.prestiges;$('births').classList.toggle('zero',!S.births);$('ascs').classList.toggle('zero',!pDone());$('prest').classList.toggle('zero',!S.prestiges);paintAuto();
- const n=document.createElement('small');n.textContent='coins';$('coins').replaceChildren(fmt(S.coins),n);
- $('pearls').replaceChildren(...[[S.pearls,'pearls',S.frost.open,'#9fd2f5'],[S.embers,'embers',S.ember.open,'#ff7a3d'],[S.crowns,'crowns',S.prestiges,'#ffd84a'],[S.shells,'shells',S.sea.open,'#7fe3d4'],[S.dust,'stardust',S.births||S.dust,'#ffe25c'],[S.shards,'moon shards',S.shards,'#c3a6ff']].filter(x=>x[2]).map(([v,name,,col])=>{const c=document.createElement('span');c.className='chip';c.style.setProperty('--c',col);c.textContent=fmt(v)+' '+name;return c}));
- $('sub').textContent='Power '+(power()<1e4?+power().toFixed(1):fmt(power()))+' · Coins ×'+(mult()<1e4?mult().toFixed(2):fmt(mult()));paintXp();
+ award();paintKeeper();paintTargets();
+ $('births').textContent='Rebirths '+S.births;$('ascs').textContent='Ascensions '+pDone();$('prest').textContent='Prestiges '+S.prestiges;$('births').classList.toggle('zero',!S.births);$('ascs').classList.toggle('zero',!pDone());$('prest').classList.toggle('zero',!S.prestiges);paintAuto();paintArb();
+ const n=document.createElement('small');n.textContent=money();$('coins').replaceChildren(fmt(S[money()]),n);
+ $('pearls').replaceChildren(...[[S.coins,'coins',S.isle,'#ffd26b'],[S.pearls,'pearls',S.frost.open,'#9fd2f5'],[S.embers,'embers',S.ember.open,'#ff7a3d'],[S.crowns,'crowns',S.prestiges,'#ffd84a'],[S.shells,'shells',S.sea.open,'#7fe3d4'],[S.dust,'stardust',S.births||S.dust,'#ffe25c'],[S.shards,'moon shards',S.shards,'#c3a6ff']].filter(x=>x[2]&&x[1]!=money()).map(([v,name,,col])=>{const c=document.createElement('span');c.className='chip';c.style.setProperty('--c',col);c.textContent=fmt(v)+' '+name;return c}));
+ $('sub').textContent='Power '+(power()<1e4?+power().toFixed(1):fmt(power()))+' · '+money()[0].toUpperCase()+money().slice(1)+' ×'+(x=>x<1e4?x.toFixed(2):fmt(x))(S.isle?isleMult():mult());paintXp();
  $('goal').textContent=S.isle?th('','Gather pearls on Frost Isle','Gather embers on Ember Isle','Gather shells on Tide Isle'):`Goal: ${tiers[S.goal.t].name} ${S.goal.have}/${need()}`;
  $('goalr').textContent=S.isle?'':'+'+fmt(reward());
  $('gwrap').hidden=!!S.isle;$('gbar').style.width=S.goal.have/need()*100+'%';
  tbtns.forEach((o,i)=>{const here=S.isle==i,open=isOpen(i);
   o.d.textContent=here?'You are here':open?'Sail':i==3?(!S.ember.open?'Unlock Ember first':S.births<4?'4 rebirths + 2000 embers':'Unlock: 2000 embers'):i==1?(S.births<1?'1 rebirth + 250K coins':'Unlock: 250K coins'):!S.frost.open?'Unlock Frost first':S.births<3?'3 rebirths + 1500 pearls':'Unlock: 1500 pearls';
   o.b.className=here?'here':open?'':'locked';o.b.disabled=here||(!open&&!canUnlock(i))});
- ups.forEach((u,i)=>paintBulk(btns[i],u[1],u[2],'coins',S.coins));
+ ups.forEach((u,i)=>{paintBulk(btns[i],u[1],u[2],money(),S[money()]);if(u[0]=='land')btns[i].b.parentNode.hidden=!!S.isle});
  paint(rb,'Rebirth','','+'+fmt(S.coins<birthCost()?5:dustGain())+' stardust, coins ×1.5',fmt(birthCost())+' coins',S.coins,birthCost());
  perks.forEach((k,i)=>paintBulk(pbtns[i],k[1],k[2],'stardust',S.dust));
  shrine.forEach((k,i)=>paintBulk(fbtns[i],k[1],k[2],'pearls',S.pearls));
@@ -1473,13 +1549,13 @@ $('dockMenu').addEventListener('click',()=>document.body.classList.remove('menu'
 addEventListener('keydown',e=>{if(e.code=='Escape')closePanels()});
 
 const keys={};let drag=null,joy={x:0,y:0};
-onkeydown=e=>{if(!$('hatch').hidden){e.preventDefault();if(!e.repeat&&['Escape','Space','Enter'].includes(e.code)){if(auto)stopAuto();closeHatch()}return}if(cine){e.preventDefault();if(!e.repeat&&['Escape','Space','Enter'].includes(e.code))endCine();return}keys[e.code]=1;if(e.code=='KeyE'&&!e.repeat)buyEgg();if(e.code=='KeyR'&&!e.repeat)buyEgg(3);if(e.code=='KeyT'&&!e.repeat)startAuto();if(e.code.startsWith('Arrow')||e.code=='Space'){e.preventDefault();if(e.code=='Space')slam()}};
+onkeydown=e=>{if(!$('hatch').hidden){e.preventDefault();if(!e.repeat&&['Escape','Space','Enter'].includes(e.code)){if(auto)stopAuto();closeHatch()}return}if(cine){e.preventDefault();if(!e.repeat&&['Escape','Space','Enter'].includes(e.code))endCine();return}keys[e.code]=1;if(e.code=='KeyE'&&!e.repeat)buyEgg();if(e.code=='KeyR'&&!e.repeat)buyEgg(3);if(e.code=='KeyT'&&!e.repeat)startAuto();if(/^Digit[123]$/.test(e.code)&&!e.repeat)cast(+e.code[5]-1);if(e.code.startsWith('Arrow')||e.code=='Space'){e.preventDefault();if(e.code=='Space')slam()}};
 onkeyup=e=>keys[e.code]=0;onblur=()=>{for(const k in keys)keys[k]=0};
 const cv=R.domElement;
 let yaw=0,pitch=.75,dist=18,look=null,sens=1;
 try{sens=+localStorage.getItem('islesens')||1}catch(e){}
 $('sens').value=sens;$('sens').oninput=e=>{sens=+e.target.value;try{localStorage.setItem('islesens',sens)}catch(x){}};$('sens').onchange=e=>e.target.blur();
-const MENUS=['settings','pets','achs','statsm'],closeMenus=()=>MENUS.forEach(id=>$(id).hidden=true);
+const MENUS=['skins','settings','pets','achs','statsm'],closeMenus=()=>MENUS.forEach(id=>$(id).hidden=true);
 function menu(id){const open=$(id).hidden;closeMenus();$(id).hidden=!open}
 $('shade').onclick=closeMenus;
 $('gear').onclick=e=>{menu('settings');e.target.blur()};
@@ -1690,7 +1766,7 @@ function standFrame(){
  eggMenu()}
 let menuShut=false,menuIsle=-1;
 function eggMenu(){
- const open=nearStand()&&!cine&&!menuShut&&$('hatch').hidden&&$('pets').hidden&&$('settings').hidden&&$('achs').hidden&&$('statsm').hidden&&!panelOpen();
+ const open=nearStand()&&!cine&&!menuShut&&$('hatch').hidden&&$('pets').hidden&&$('settings').hidden&&$('achs').hidden&&$('statsm').hidden&&$('skins').hidden&&!panelOpen();
  $('eggmenu').hidden=!open;if(!open)return;
  const [name,price,list]=EGGS[S.isle];
  if(menuIsle!==S.isle){menuIsle=S.isle;$('eggTitle').textContent=name;$('eggList').textContent='';
@@ -1841,13 +1917,13 @@ function loop(now){
  let z=joy.y+!!(keys.KeyS||keys.ArrowDown)-!!(keys.KeyW||keys.ArrowUp);
  const l=Math.hypot(x,z),p=hero.position;
  [x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),z*Math.cos(yaw)-x*Math.sin(yaw)];
- if(l>.05){const sp=(5.5+S.up.boots*.6+S.frost.gale*.8)*(1+petBoost('speed'))*(1+perk('speed'))*(frenzy>0?1.4:1)/Math.max(1,l);p.x+=x*sp*dt;p.z+=z*sp*dt;hero.rotation.y=Math.atan2(x,z);walk+=dt*12}else walk=0;
+ if(l>.05){const sp=heroSpeed()/Math.max(1,l);p.x+=x*sp*dt;p.z+=z*sp*dt;hero.rotation.y=Math.atan2(x,z);walk+=dt*12}else walk=0;
  const d=Math.hypot(p.x,p.z),lim=radius()-.5;if(d>lim&&!cine){p.x*=lim/d;p.z*=lim/d}
  legs.forEach((g,i)=>g.rotation.x=Math.sin(walk+i*Math.PI)*.7);
  arm2.rotation.x=walk?-Math.sin(walk)*.6:Math.sin(time*2)*.05;
  body.position.y=walk?Math.abs(Math.sin(walk))*.12:Math.sin(time*2)*.03;
 
- let near=null,best=2+S.up.reach*.35;
+ let near=null,best=2+up().reach*.35;
  for(const n of nodes){
   if(n.dead){n.dead-=dt;if(n.dead<=0)spawn(n);continue}
   n.g.scale.lerp(one,dt*6);n.shake=Math.max(0,n.shake-dt);n.g.rotation.z=Math.sin(time*50)*n.shake*.6;n.g.rotation.x=n.t==0?Math.sin(time*1.6+n.g.position.x)*.04:0;
@@ -1855,22 +1931,23 @@ function loop(now){
   const q=n.g.position.distanceTo(p);if(q<best){best=q;near=n}}
  if(near){swing+=dt;if(l<=.05)hero.rotation.y=Math.atan2(near.g.position.x-p.x,near.g.position.z-p.z);
   arm.rotation.x=-2.2+Math.min(swing/.36,1)**3*2.2;
-  if(swing>=.36){swing=0;const crit=Math.random()<.1+S.up.crit*.04;if(crit)pop(near.g.position,'Critical!','#ff7a59');hit(near,power()*(crit?3:1),true)}}
+  if(swing>=.36){swing=0;const crit=Math.random()<.1+up().crit*.04;if(crit)pop(near.g.position,'Critical!','#ff7a59');hit(near,power()*(crit?3:1),true)}}
  else{swing=0;arm.rotation.x=walk?Math.sin(walk)*.5:0}
 
  sprites.forEach((s,i)=>{
-  if(!s.n||s.n.dead||!nodes.includes(s.n)){const a=nodes.filter(n=>!n.dead);s.n=a[Math.random()*a.length|0]}
-  if(!s.n)return;
+  const boss=S.gfirst&&nodes.find(n=>n.boss&&!n.dead),w=wanted(),ok=n=>!n.dead&&(!w.length||!n.boss&&w.includes(n.t));
+  if(boss)s.n=boss;else if(!s.n||!nodes.includes(s.n)||!ok(s.n)){const a=nodes.filter(ok);s.n=a[Math.random()*a.length|0]}
+  if(!s.n){const k=Math.min(1,dt*3);s.m.position.x+=(hero.position.x+Math.cos(i*2.4+time)*1.6-s.m.position.x)*k;s.m.position.z+=(hero.position.z+Math.sin(i*2.4+time)*1.6-s.m.position.z)*k;s.m.position.y=2;return}
   const t=s.n.g.position,dx=t.x-s.m.position.x,dz=t.z-s.m.position.z,q=Math.hypot(dx,dz);
-  if(q>1){s.m.position.x+=dx/q*7*dt;s.m.position.z+=dz/q*7*dt}else hit(s.n,power()*dt*.6*(1+S.ember.crew*.5)*(1+S.sea.shoal*.5)*2**S.crown.legion*(1+.25*S.relic[3])*(1+petBoost('sprite'))*(1+perk('sprite')));
+  if(q>1){s.m.position.x+=dx/q*(rallyT?14:7)*dt;s.m.position.z+=dz/q*(rallyT?14:7)*dt}else hit(s.n,power()*dt*.6*(rallyT?3:1)*(1+on(2,S.ember.crew*.5))*(1+on(3,S.sea.shoal*.5))*2**S.crown.legion*(1+.25*S.relic[3])*(1+petBoost('sprite'))*(1+perk('sprite')));
   s.m.position.y=2+Math.sin(time*5+i)*.25;s.m.rotation.y=Math.atan2(dx,dz);
   const flap=Math.sin(time*22+i*1.7)*.6;s.wings[0].rotation.y=-flap;s.wings[1].rotation.y=flap});
 
  if(comboT>0&&(comboT-=dt)<=0)combo=0;
  $('combo').textContent=combo?`Combo ${combo}, coins ×${comboMult().toFixed(1)}`:'Harvest to build a combo';
  if(frenzy>0){frenzy-=dt;$('combo').textContent='Frenzy ×3 for '+Math.ceil(frenzy)+'s';if(frenzy<=0)ui()}
- if(!chest.visible){if((chestT-=dt)<=0){const a=rand(0,6.283),r=rand(3,radius()-2);chest.position.set(Math.cos(a)*r,0,Math.sin(a)*r);chest.visible=true;announce('chest','Treasure ahoy!','A chest washed up. Find the beam of light')}}else if(chest.position.distanceTo(p)<1.6)openChest();
- events(dt,p);
+ if(!chest.visible){if((chestT-=dt)<=0){placeChest();chest.visible=true;announce('chest','Treasure ahoy!','A chest washed up. Find the beam of light')}}else if(chest.position.distanceTo(p)<1.6)openChest();
+ events(dt,p);abilFrame(dt);
  $('rage').hidden=frenzy<=0;
  $('cbar').style.width=Math.max(0,comboT/3.5*100)+'%';$('comboBox').hidden=!combo&&frenzy<=0;
  cool=Math.max(0,cool-dt);$('slam').disabled=cool>0;$('slam').textContent=cool>0?Math.ceil(cool):'Slam';$('slam').style.setProperty('--cd',cool/(slamCd()));
@@ -1900,7 +1977,7 @@ if(isTouch)$('msg').textContent='Drag to move, use a second finger to look aroun
 build();syncSprites();beat();
 if(!S.stats.asc&&(S.shards||S.moon.bless||S.moon.might||S.moon.memory))S.stats.asc=1;
 award();
-if(S.seen&&S.perks.keeper&&S.up.sprite){const t=Math.min(S.up.land,6),v=Math.min((Date.now()-S.seen)/1000,28800)*S.up.sprite*power()*.06*S.perks.keeper*tiers[t].val/(tiers[t].hp*(1+S.births*.5))*mult();if(v>=1){gain(v);say('Your sprites gathered '+fmt(v)+' coins while you were away.')}}
+if(S.seen&&S.perks.keeper&&S.up.sprite){const at=S.isle;S.isle=0;const t=Math.min(S.up.land,6),v=Math.min((Date.now()-S.seen)/1000,28800)*S.up.sprite*power()*.06*S.perks.keeper*tiers[t].val/(tiers[t].hp*(1+S.births*.5))*mult();if(v>=1){gain(v);say('Your sprites gathered '+fmt(v)+' coins while you were away.')}S.isle=at}
 ui();
 
 // Tell Poki that the game has finished loading.
